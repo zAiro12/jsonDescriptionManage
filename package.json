@@ -68,7 +68,7 @@
     "@vue/compat": "rc"
   },
   "displayName": "JSON Description Manager",
-  "description": "Edita le proprietà description dei file JSON con Markdown.",
+  "description": "Visual editor for JSON description fields with Markdown support.",
   "publisher": "zairo12",
   "main": "./dist-extension/extension.cjs",
   "categories": [
