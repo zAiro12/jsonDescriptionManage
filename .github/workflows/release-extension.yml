@@ -54,3 +54,16 @@ jobs:
           name: json-description-manager-vsix
           path: json-description-manager.vsix
           if-no-files-found: error
+      - name: Delete temporary release branches
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for branch in \
+            "release/v0.1.1" \
+            "release/v0.1.1-build" \
+            "release/v0.1.1-final" \
+            "release/v0.1.1-kick" \
+            "release/v0.1.2"; do
+            gh api --method DELETE "repos/${GITHUB_REPOSITORY}/git/refs/heads/${branch}" || true
+          done
