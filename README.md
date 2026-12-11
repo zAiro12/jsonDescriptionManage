@@ -24,7 +24,7 @@
 
 La Web App viene pubblicata automaticamente su GitHub Pages a ogni push su `main`. Per abilitarla la prima volta, apri **Settings → Pages** nel repository e seleziona **GitHub Actions** come sorgente di pubblicazione.
 
-L'estensione viene impacchettata e allegata automaticamente a una GitHub Release quando viene pubblicato un tag che inizia con `v`. Per creare una release:
+L'estensione viene impacchettata e allegata automaticamente a una GitHub Release quando viene pubblicato un tag che inizia con `v` (ad esempio `v0.1.1`). Per creare una release:
 
 ```bash
 git tag v0.1.0
