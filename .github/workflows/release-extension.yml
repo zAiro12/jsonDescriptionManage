@@ -31,11 +31,15 @@ jobs:
       - name: Package VSIX
         run: npx --yes @vscode/vsce package --out json-description-manager.vsix
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="${GITHUB_REF_NAME}"
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            tag="${GITHUB_REF_NAME}"
+          else
+            tag="v$(node -p "require('./package.json').version")"
+          fi
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" json-description-manager.vsix --clobber
           else
