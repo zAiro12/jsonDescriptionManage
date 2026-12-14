@@ -326,6 +326,8 @@ Regole:
 
 ## 15. Documentazione
 
+Per ogni modifica sostanziale autorizzata dall'utente, aggiornare sempre sia `agent.md` sia `README.md`, senza estendere il perimetro della richiesta. Includere gli aggiornamenti nel commit della modifica; se il commit è già stato creato, verificare la documentazione e, quando manca l'aggiornamento, completarlo con un nuovo commit e push, senza modificare la cronologia.
+
 Aggiornare il README quando cambiano:
 
 - funzionalità disponibili;
@@ -348,7 +350,8 @@ Mantenere esempi di comando eseguibili e coerenti con `package.json`. Non docume
 6. Eseguire i controlli appropriati.
 7. Ispezionare il diff per regressioni, file generati o modifiche non pertinenti.
 8. Aggiornare la documentazione.
-9. Riportare esattamente file modificati, controlli eseguiti, risultati e limiti residui.
+9. Creare il commit ed eseguire il push; verificare il riferimento remoto e, per modifiche sostanziali, che entrambe le guide siano aggiornate.
+10. Riportare esattamente file modificati, controlli eseguiti, risultati, hash del commit pubblicato e limiti residui.
 
 ## 17. Criteri di completamento
 
@@ -359,6 +362,7 @@ Un task è completato solo quando:
 - tipi e build pertinenti passano, oppure i controlli non eseguibili sono dichiarati;
 - i messaggi di errore e gli stati vuoti sono gestiti;
 - la documentazione è aggiornata quando necessario;
+- commit e push sono stati verificati, oppure gli eventuali impedimenti sono stati dichiarati esplicitamente;
 - il risultato è descritto senza affermazioni non verificate.
 
 ---

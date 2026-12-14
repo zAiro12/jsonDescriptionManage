@@ -263,6 +263,14 @@ npm run preview
 
 Puoi cambiare descrizione in qualsiasi momento: le modifiche apportate alle altre voci rimangono nel documento in lavorazione.
 
+## Procedura per le modifiche
+
+- Eseguire solo le modifiche autorizzate dall'utente e i controlli pertinenti.
+- Per ogni modifica sostanziale, aggiornare sempre sia `README.md` sia `agent.md`.
+- Terminare ogni richiesta che modifica il repository con commit e push delle sole modifiche pertinenti, salvo indicazioni diverse dell'utente.
+- Dopo il commit, verificare il push sul remoto e la completezza della documentazione. Se manca un aggiornamento alle guide, pubblicarlo con un nuovo commit e push, senza riscrivere la cronologia.
+- Nel riepilogo indicare il commit pubblicato e gli eventuali impedimenti; non dichiarare un push riuscito senza averlo verificato.
+
 ---
 
 ## Struttura del progetto
