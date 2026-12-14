@@ -1,6 +1,6 @@
 {
   "name": "json-description-manager",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "start": "vite",
@@ -69,7 +69,7 @@
     "@vue/compat": "rc"
   },
   "displayName": "JSON Description Manager",
-  "description": "Visual editor for JSON description fields with Markdown support.",
+  "description": "Visual DAB configuration editor with schema-guided editing and Markdown descriptions.",
   "publisher": "zairo12",
   "main": "./dist-extension/extension.cjs",
   "categories": [

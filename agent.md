@@ -320,6 +320,9 @@ Regole:
 - Il deploy Pages usa l'environment `github-pages`. Se GitHub rifiuta il deploy per le regole di protezione, la correzione va fatta nelle impostazioni dell'environment autorizzando il branch previsto; non rimuovere l'environment dal workflow come workaround.
 - La pubblicazione della VSIX deve avvenire solo secondo gli eventi e le condizioni definiti nel workflow e la versione del pacchetto.
 - Non creare tag o release senza richiesta o senza una procedura di rilascio concordata.
+- La versione 0.2.0 include l'editor completo DAB, l'importazione dei campi e il profilo con parametri a livello entità. Per un nuovo rilascio aggiornare la versione con npm, mantenendo allineati package.json e package-lock.json.
+- Il workflow Package VS Code Extension pubblica il VSIX su push a main usando il tag v<versione>, oltre a supportare i push di tag v*. Non creare una seconda release concorrente mentre il workflow sta pubblicando la stessa versione.
+- Prima di dichiarare aggiornata l'estensione, verificare il successo del workflow, il commit puntato dal tag e la versione nel manifest contenuto nel VSIX scaricato. Aggiornare le istruzioni README per l'installazione dell'aggiornamento.
 - Non eliminare branch temporanei automaticamente in modo generico. Se esiste una pulizia automatica già configurata, mantenere la lista esplicita e verificare che non includa branch di lavoro o release importanti.
 - Non cancellare tag, release o asset pubblicati senza richiesta esplicita.
 - Dopo un deploy o una release, verificare lo stato della run e la presenza dell'asset o dell'URL pubblicato prima di dichiarare il successo.

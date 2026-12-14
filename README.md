@@ -22,16 +22,29 @@
 - **Estensione VS Code:** [Scarica l'ultima versione (.vsix)](https://github.com/zAiro12/jsonDescriptionManage/releases/latest/download/json-description-manager.vsix)
 - **Codice sorgente:** [GitHub](https://github.com/zAiro12/jsonDescriptionManage)
 
+### Versione 0.2.0
+
+- Editor completo della configurazione DAB: runtime, connessione, entità, permessi, proprietà e array.
+- Inserimento manuale e importazione dei campi, conservando i metadati esistenti.
+- Parametri a livello entità nel profilo di compatibilità richiesto.
+- Descrizioni Markdown, creazione guidata dei campi mancanti e contrasto migliorato.
+- Importazione tramite drag and drop e rimozione del workspace locale nella Web app.
+
+Per aggiornare l'estensione, scarica il VSIX dalla release e usa **Extensions → ... → Install from VSIX...**, poi ricarica VS Code se richiesto. Il pacchetto della release include sia l'extension host sia l'interfaccia aggiornata.
+
 La Web App viene pubblicata automaticamente su GitHub Pages a ogni push su `main`. Per abilitarla la prima volta, apri **Settings → Pages** nel repository e seleziona **GitHub Actions** come sorgente di pubblicazione.
 
-L'estensione viene impacchettata e allegata automaticamente a una GitHub Release quando viene pubblicato un tag che inizia con `v` (ad esempio `v0.1.1`). Per creare una release:
+Il workflow **Package VS Code Extension** crea il VSIX e pubblica o aggiorna la release `v<versione di package.json>` a ogni push su `main`. Supporta anche i tag che iniziano con `v`. Prima di un nuovo rilascio, aggiornare la versione con npm e pubblicare il commit:
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+npm version 0.2.0 --no-git-tag-version --ignore-scripts
+npm test
+npm run build:all
+# Creare il commit delle modifiche, quindi:
+git push origin main
 ```
 
-Dopo il completamento del workflow, il file `json-description-manager.vsix` sarà disponibile nel link di download qui sopra. Per installarlo in VS Code, apri la vista **Extensions**, seleziona il menu `...`, scegli **Install from VSIX...** e seleziona il file scaricato.
+Usare una versione nuova per i rilasci successivi. Dopo il completamento del workflow, verificare la release, il tag e l'asset `json-description-manager.vsix`; il solo push non garantisce il completamento della pubblicazione.
 
 ## Panoramica
 
