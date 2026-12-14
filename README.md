@@ -105,6 +105,7 @@ L'interfaccia riprende la palette Lodestar:
 | Deep Pink | `#ff168e` | Accenti ed evidenziazioni |
 
 Il tema scuro è quello predefinito. È possibile passare al tema chiaro dal comando nella barra superiore.
+I frammenti di codice nei messaggi senza contenuto usano testo e sfondo coordinati al tema per mantenere un contrasto leggibile.
 
 La tipografia usa Futura PT quando disponibile, con fallback su Aptos e Arial.
 

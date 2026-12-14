@@ -1079,8 +1079,7 @@ body { background: var(--app-background, #f2f2f2); }
 }
 .theme-dark .tree-total,
 .theme-dark .field-counter { color: #f2f2f2; background: #01468a; }
-.theme-dark .tree-empty,
-.theme-dark .tree-empty code { color: #f2f2f2; }
+.theme-dark .tree-empty { color: #f2f2f2; }
 .theme-dark .reset-button { border-top-color: #6284bb; color: #f2f2f2; }
 .theme-dark .reset-button:hover { color: #ff168e; }
 .theme-dark .resize-handle::before { background: #6284bb; }
@@ -1106,6 +1105,8 @@ body { background: var(--app-background, #f2f2f2); }
 .theme-dark .empty-state h2,
 .theme-dark .empty-state p,
 .theme-dark .privacy-note { color: #f2f2f2; }
+.theme-dark .tree-empty code,
+.theme-dark .no-selection code,
 .theme-dark .empty-state code { color: #f2f2f2; background: #01468a; }
 .theme-dark .empty-symbol { color: #f2f2f2; border-color: #6284bb; }
 .button-theme {
