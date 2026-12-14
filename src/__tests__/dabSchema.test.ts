@@ -9,6 +9,7 @@ test('allows missing descriptions only at DAB runtime configuration locations', 
     ['entities', 'Books'],
     ['entities', '0'],
     ['entities', 'Books', 'fields', 0],
+    ['entities', 'Books', 'parameters', 0],
     ['entities', 'Books', 'source', 'parameters', 1],
   ]
   for (const path of allowed) assert.equal(canCreateDabDescription(path, {}), true, JSON.stringify(path))

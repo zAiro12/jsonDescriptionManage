@@ -5,10 +5,11 @@ Questo file definisce le istruzioni operative per qualsiasi agente AI o sviluppa
 ## 1. Obiettivo del progetto
 
 **JSON Description Manager** è un'applicazione per esplorare e modificare le proprietà JSON chiamate esattamente `description` il cui valore è una stringa. Il contenuto delle descrizioni viene modificato come testo Markdown.
+La scheda **Configurazione DAB** consente anche la modifica completa di valori e struttura: runtime, connessione, entità, campi, parametri e permessi.
 
 Il progetto ha due modalità di esecuzione:
 
-1. **Web app**: importa un file JSON, modifica le descrizioni nel browser, salva automaticamente il workspace nel `localStorage` ed esporta un nuovo file JSON validato.
+1. **Web app**: importa un file JSON, modifica configurazione e descrizioni nel browser, salva automaticamente il workspace nel `localStorage` ed esporta un nuovo file JSON sintatticamente validato.
 2. **Estensione VS Code**: apre un file JSON tramite un editor personalizzato basato su Webview. VS Code resta proprietario del documento e gestisce il normale salvataggio.
 
 L'obiettivo è mantenere un'esperienza coerente tra le due modalità, rispettando le differenze di persistenza e di gestione dei file.
@@ -57,6 +58,11 @@ Usare le versioni e i vincoli effettivi presenti in `package.json` e `package-lo
 - `src/DescriptionTreeNode.vue`: componente ricorsivo per visualizzare i nodi dell'albero e lo stato espanso/compresso.
 - `src/MarkdownEditor.vue`: editor CodeMirror e toolbar Markdown.
 - `src/dabSchema.ts`: posizioni che consentono `description` nella configurazione DAB 2.1.7 e riconoscimento del riferimento `$schema`.
+- `src/JsonConfigEditor.vue`: editor della configurazione completa e inserimento/importazione dei campi.
+- `src/JsonConfigNode.vue`: editor ricorsivo tipizzato per proprietà, valori e array.
+- `src/jsonConfig.ts`: modello JSON condiviso e funzioni di importazione/unione dei campi.
+- `src/configSchema.ts`: risoluzione locale di riferimenti, alternative, condizioni e valori iniziali del profilo schema.
+- `src/dabEditorSchema.json`: profilo DAB 2.1.7 con parametri a livello entità; generato da `scripts/generate-dab-editor-schema.mjs` a partire dallo schema originale, senza configurazioni utente.
 - `src/main.ts`: bootstrap dell'app Vue.
 - `src/style.css`: stili globali e temi.
 - `index.html`: documento HTML di ingresso.
@@ -89,22 +95,33 @@ Regole per le descrizioni:
 - Considerare solo le proprietà con nome esattamente `description`.
 - Modificare solo quelle il cui valore è una stringa.
 - Ignorare proprietà `description` con valori numerici, booleani, null, array o oggetti.
-- Non modificare gli altri campi del JSON.
+- Nella scheda Descrizioni non modificare gli altri campi del JSON. Nella scheda Configurazione DAB modificarli solo su azione esplicita dell'utente.
 - Conservare l'ordine degli elementi degli array e le chiavi degli oggetti.
 - Usare percorsi completi e identificatori stabili per collegare albero, selezione e valore da modificare.
 - Dopo una modifica, l'albero e l'editor devono riflettere lo stesso documento sorgente.
 
-Non introdurre conversioni automatiche di valori non stringa in stringhe. Non cambiare la semantica dei dati originali.
+Non introdurre conversioni automatiche di valori non stringa in stringhe. I cambi di tipo espliciti nell'editor configurazione richiedono conferma perché sostituiscono il valore.
 
 ### Creazione guidata DAB
 
 - Il comando **Schema DAB 2.1.7** abilita le voci **Aggiungi description**. Si attiva automaticamente per riferimenti `$schema` DAB riconosciuti e può essere attivato manualmente per configurazioni prive del riferimento.
-- Integrare solo le posizioni consentite dallo schema fisso 2.1.7: `runtime.mcp`, `entities.<nome>`, `entities.<nome>.fields[]` e `entities.<nome>.source.parameters[]` nel formato array.
+- Integrare le posizioni del profilo fisso 2.1.7: `runtime.mcp`, `entities.<nome>`, `entities.<nome>.fields[]`, `entities.<nome>.parameters[]` e i parametri preesistenti in `entities.<nome>.source.parameters[]`.
 - Mostrare le voci anche nei rami senza descrizioni esistenti, ma non contarle tra le descrizioni già create.
 - Creare una stringa vuota e selezionarla nell'editor solo dopo l'azione esplicita dell'utente. Non creare contenitori mancanti e non sovrascrivere proprietà già presenti, anche se non testuali.
 - Mantenere gli identificatori di selezione e di espansione compatibili con i workspace esistenti; distinguere indici degli array e chiavi degli oggetti durante il controllo delle posizioni consentite.
 - La funzione opera anche in VS Code tramite il bridge esistente. Nel browser, salvare la modalità DAB nel workspace v2 mantenendo compatibilità con i salvataggi precedenti.
 - Le regole integrate non sono un validatore completo JSON Schema e non richiedono chiamate di rete.
+
+### Editor configurazione completo
+
+- Permettere la modifica esplicita di tutte le proprietà e dei tipi JSON, mantenendo i valori preesistenti anche se non previsti dal profilo. Usare enumerazioni e suggerimenti locali, non richieste di rete.
+- I nuovi parametri devono essere proposti in `entities.<nome>.parameters`, come richiesto dall'utente, non in `source.parameters`. Documentare questa differenza dallo schema ufficiale; non spostare parametri esistenti automaticamente.
+- Permettere l'inserimento manuale dei nomi campo e l'importazione da un array, un oggetto con fields o una configurazione con la stessa entità.
+- Unire per nome senza sovrascrivere metadati esistenti; segnalare nomi duplicati, strutture invalide ed entità non corrispondenti senza cambiare il documento.
+- Inizializzare primary-key per i nuovi campi usando eventuali source.key-fields, senza eliminare o migrare automaticamente i dati originari.
+- I valori numerici non validi non devono essere applicati. Eliminazioni e cambi di tipo devono richiedere conferma.
+- Mantenere String prima di Boolean nel tipo condiviso JsonValue: l'inferenza delle props Vue non deve convertire stringhe vuote in true.
+- Le modifiche devono usare la persistenza e il bridge esistenti. Non connettersi ai database e non includere configurazioni, connessioni o dati degli esempi utente nei test o nel repository.
 
 ## 6. Requisiti UX e comportamento
 

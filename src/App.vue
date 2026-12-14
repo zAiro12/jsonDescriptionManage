@@ -3,11 +3,12 @@ import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, shallow
 import DescriptionTreeNode from './DescriptionTreeNode.vue'
 import type { DescriptionTreeItem } from './DescriptionTreeNode.vue'
 import { canCreateDabDescription, isDabSchemaUri } from './dabSchema'
-import type { JsonPath } from './dabSchema'
+import { formatJsonPath as formatPath, isJsonObject as isRecord } from './jsonConfig'
+import type { JsonPath, JsonValue } from './jsonConfig'
 
 const MarkdownEditor = defineAsyncComponent(() => import('./MarkdownEditor.vue'))
+const JsonConfigEditor = defineAsyncComponent(() => import('./JsonConfigEditor.vue'))
 
-type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue }
 type DescriptionEntry = {
   id: string
   path: string
@@ -23,6 +24,7 @@ const error = ref('')
 const notice = ref('')
 const activeId = ref('')
 const useDabSchema = ref(false)
+const editorMode = ref<'descriptions' | 'configuration'>('descriptions')
 type ThemeMode = 'dark' | 'light'
 const theme = ref<ThemeMode>('dark')
 const sidebarWidth = ref(292)
@@ -207,14 +209,6 @@ function resetSidebarWidth() {
   sidebarWidth.value = 292
 }
 
-function isRecord(value: JsonValue): value is { [key: string]: JsonValue } {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function formatPath(parts: JsonPath): string {
-  return parts.reduce<string>((path, part) => typeof part === 'number' ? `${path}[${part}]` : `${path}.${part}`, '$')
-}
-
 function setAtPath(root: JsonValue, path: JsonPath, value: string) {
   let current: JsonValue = root
   for (const part of path.slice(0, -1)) {
@@ -242,7 +236,7 @@ function buildDescriptionTree(root: JsonValue): { nodes: DescriptionTreeItem[]; 
   function createNode(value: JsonValue, path: JsonPath, label: string): DescriptionTreeItem | null {
     if (Array.isArray(value)) {
       const children = value
-        .map((child, index) => createNode(child, [...path, index], `[${index}]`))
+        .map((child, index) => createNode(child, [...path, index], isRecord(child) && typeof child.name === 'string' ? `[${index}] ${child.name}` : `[${index}]`))
         .filter((node): node is DescriptionTreeItem => node !== null)
       return children.length
         ? { id: JSON.stringify(path.map(String)), label, kind: 'branch', count: countDescriptions(children), children }
@@ -406,6 +400,7 @@ async function resetFile() {
   fileName.value = 'Nessun file selezionato'
   activeId.value = ''
   useDabSchema.value = false
+  editorMode.value = 'descriptions'
   error.value = ''
   notice.value = ''
   await nextTick()
@@ -443,7 +438,7 @@ async function resetFile() {
       <div>
         <span class="eyebrow">CONTENT WORKSPACE</span>
         <h1>Description Studio</h1>
-        <p>Esplora la struttura del JSON e lavora sulle descrizioni con gli strumenti Markdown.</p>
+        <p>Esplora il JSON, modifica la configurazione DAB e lavora sulle descrizioni in Markdown.</p>
       </div>
       <div class="page-actions">
         <div class="file-meta">
@@ -469,6 +464,11 @@ async function resetFile() {
     <div v-if="error" class="message message-error"><strong>Errore di lettura</strong> {{ error }}</div>
     <div v-if="notice" class="message message-success"><strong>✓</strong> {{ notice }}</div>
 
+    <nav v-if="hasLoaded" class="workspace-tabs" aria-label="Modalità editor">
+      <button type="button" class="button button-secondary" :aria-pressed="editorMode === 'descriptions'" @click="editorMode = 'descriptions'">Descrizioni</button>
+      <button type="button" class="button button-secondary" :aria-pressed="editorMode === 'configuration'" @click="editorMode = 'configuration'; useDabSchema = true">Configurazione DAB</button>
+    </nav>
+
     <section
       v-if="!hasLoaded"
       class="empty-state"
@@ -487,7 +487,7 @@ async function resetFile() {
       <span class="privacy-note">{{ isVsCode ? 'Apri un file JSON con JSON Description Manager.' : 'Il file non viene caricato su alcun server.' }}</span>
     </section>
 
-    <section v-else class="workspace-grid" :style="{ '--sidebar-width': sidebarWidth + 'px' }">
+    <section v-else-if="editorMode === 'descriptions'" class="workspace-grid" :style="{ '--sidebar-width': sidebarWidth + 'px' }">
       <aside class="tree-panel">
         <div class="tree-panel-heading">
           <div>
@@ -561,6 +561,8 @@ async function resetFile() {
         </div>
       </section>
     </section>
+
+    <JsonConfigEditor v-else :model-value="data" @update:model-value="data = $event" />
 
     <footer>
       <span>JSON DESCRIPTION MANAGER</span>
@@ -932,6 +934,8 @@ body { overflow: hidden; }
 .page-heading p { font-size: 12px; }
 .page-actions { flex-wrap: nowrap; gap: 7px; }
 .page-actions .button { min-height: 34px; padding: 0 12px; font-size: 11px; }
+.workspace-tabs { display: flex; flex: 0 0 auto; gap: 8px; padding-bottom: 10px; }
+.workspace-tabs .button[aria-pressed='true'] { border-color: var(--ls-glaucous); box-shadow: inset 0 -2px var(--ls-glaucous); }
 .workspace-grid {
   flex: 1 1 0;
   min-width: 0;

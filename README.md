@@ -1,7 +1,7 @@
 # JSON Description Manager
 
 <p align="center">
-  <strong>Un editor visuale per le proprietà <code>description</code> dei file JSON.</strong>
+  <strong>Un editor visuale per configurazioni DAB e descrizioni Markdown nei file JSON.</strong>
   <br />
   Importa, organizza, modifica in Markdown e scarica il JSON aggiornato.
 </p>
@@ -36,6 +36,7 @@ Dopo il completamento del workflow, il file `json-description-manager.vsix` sar�
 ## Panoramica
 
 **JSON Description Manager** è una single-page application (SPA) realizzata con Vue. È pensata per modificare in modo pratico tutte le proprietà chiamate `description` presenti in un file JSON, anche quando si trovano a livelli profondi di oggetti e array.
+La scheda **Configurazione DAB** permette inoltre di modificare l'intero documento: connessione, runtime, entità, campi, parametri, permessi e altre proprietà.
 
 L'interfaccia separa la navigazione della struttura dall'area di scrittura: a sinistra trovi l'albero delle descrizioni, a destra l'editor Markdown. Il layout è progettato per restare all'interno della finestra del browser, senza lo scroll dell'intera pagina.
 
@@ -51,7 +52,7 @@ L'applicazione lavora interamente nel browser: il file non viene inviato a un ba
 - Analizza ricorsivamente oggetti e array.
 - Individua le proprietà `description` il cui valore è una stringa.
 - Ignora le proprietà `description` che non contengono stringhe.
-- Mantiene gli altri campi del JSON senza modificarli.
+- Nella scheda Descrizioni mantiene gli altri campi del JSON senza modificarli.
 
 ### Navigazione ad albero
 
@@ -62,6 +63,31 @@ L'applicazione lavora interamente nel browser: il file non viene inviato a un ba
 - Evidenzia la descrizione selezionata e ne mostra il percorso completo.
 - Consente di ridimensionare il pannello laterale trascinando il divisore, come in VS Code.
 - Un doppio clic sul divisore ripristina la larghezza predefinita.
+- Per campi e parametri mostra anche il nome accanto all'indice dell'array.
+
+### Editor completo della configurazione DAB
+
+Dopo l'importazione, apri **Configurazione DAB** per modificare anche la struttura e i valori del documento:
+
+- Stringhe, numeri, booleani, valori null, oggetti e array, con selettori per le enumerazioni.
+- Aggiunta delle proprietà suggerite dal profilo schema locale, incluse quelle inizialmente assenti.
+- Creazione e rinomina delle entità e delle altre proprietà con nomi dinamici.
+- Aggiunta, eliminazione e riordino degli elementi degli array.
+- Conferma prima di eliminare un valore o sostituirlo cambiandone il tipo.
+
+Le modifiche ai campi testuali e numerici vengono applicate quando lasci il controllo. I valori numerici non validi mostrano un errore e non sostituiscono il valore precedente. Le descrizioni possono essere rifinite con CodeMirror tornando alla scheda **Descrizioni**.
+
+In **Aggiungi o importa campi di un'entità**, seleziona l'entità e incolla i nomi delle colonne (uno per riga, oppure separati da virgole o punto e virgola). Puoi anche importare un JSON contenente:
+
+- Un array di oggetti campo con `name`.
+- Un oggetto con un array `fields`.
+- Una configurazione DAB con `entities.<stesso nome>.fields`.
+
+L'importazione unisce i campi per nome: aggiunge i campi e i metadati mancanti, senza sovrascrivere valori già presenti. I nomi duplicati o i formati non validi vengono segnalati senza modificare il documento. Se esistono `source.key-fields`, i nuovi campi ricevono il corrispondente valore `primary-key`; la proprietà originaria non viene eliminata automaticamente.
+
+Il profilo dell'editor deriva dallo schema DAB 2.1.7 fornito, ma **i nuovi parametri vengono creati in `entities.<nome>.parameters`**, per compatibilità con il formato richiesto. Lo schema ufficiale li colloca invece in `source.parameters`. I parametri preesistenti restano nella posizione originale. L'app non migra automaticamente le proprietà deprecate e non garantisce la conformità completa allo schema ufficiale.
+
+I nomi delle colonne devono essere inseriti o importati: l'app non si collega al database e non li può ricavare dal solo schema di configurazione. Il profilo locale si può rigenerare dallo schema originale con `node scripts/generate-dab-editor-schema.mjs <percorso-schema-2.1.7>`.
 
 ### Creazione delle descrizioni per Data API builder
 
@@ -72,11 +98,12 @@ La gerarchia mostra **Aggiungi description** solo negli oggetti già presenti ch
 - Configurazione MCP globale: `runtime.mcp`.
 - Singole entità: `entities.<nome>`.
 - Campi delle entità: `entities.<nome>.fields[]`.
-- Parametri nel formato array: `entities.<nome>.source.parameters[]`.
+- Parametri nel formato array richiesto: `entities.<nome>.parameters[]`.
+- Parametri preesistenti nel formato dello schema ufficiale: `entities.<nome>.source.parameters[]`.
 
 Premendo **Aggiungi description** viene inserita una stringa vuota e si apre l'editor Markdown per scriverla. Le voci da aggiungere non contano come descrizioni esistenti e non modificano il JSON finché non vengono attivate. Non vengono creati contenitori mancanti né sostituite proprietà `description` già presenti, nemmeno se non testuali.
 
-Il riferimento è fisso alla versione 2.1.7: l'app integra le regole relative alle posizioni di `description`, senza scaricare schemi o validare l'intera configurazione DAB. La funzione è disponibile anche nell'estensione VS Code; nella Web app la scelta e i campi creati vengono salvati nel workspace locale.
+Il riferimento è fisso alla versione 2.1.7, con l'eccezione dei parametri a livello entità descritta sopra. Non vengono scaricati schemi né validata l'intera configurazione DAB. La funzione è disponibile anche nell'estensione VS Code; nella Web app la scelta e i campi creati vengono salvati nel workspace locale.
 
 ### Editor Markdown
 
@@ -210,7 +237,7 @@ Vite mostrerà nel terminale l'indirizzo locale da aprire nel browser.
 | `npm run build` | Esegue il controllo dei tipi e crea la build di produzione |
 | `npm run build-only` | Crea la build senza eseguire prima il controllo dei tipi |
 | `npm run type-check` | Controlla i tipi TypeScript e i componenti Vue |
-| `npm test` | Verifica le regole di creazione delle descrizioni DAB |
+| `npm test` | Verifica regole DAB, profilo schema e importazione dei campi |
 | `npm run preview` | Serve localmente la build di produzione |
 | `npm run lint` | Esegue Oxlint ed ESLint con correzione automatica |
 | `npm run format` | Formatta i file nella cartella `src/` |
@@ -228,7 +255,7 @@ npm run preview
 
 1. Avvia l'applicazione e seleziona **Importa JSON**.
 2. Scegli un file JSON dal computer oppure trascinalo nella schermata iniziale.
-3. Esplora la navigazione ad albero e apri le cartelle necessarie.
+3. Usa **Configurazione DAB** per modificare la configurazione e creare o importare campi e parametri; torna a **Descrizioni** per documentarli.
 4. Seleziona una voce `description`.
 5. Modifica il contenuto nell'editor. Puoi digitare Markdown oppure utilizzare i pulsanti della toolbar.
 6. Le modifiche vengono salvate automaticamente nel browser.
@@ -246,6 +273,11 @@ jsonDescriptionManage/
 ├── src/
 │   ├── App.vue                 # Layout, workspace, editor e gestione JSON
 │   ├── DescriptionTreeNode.vue # Nodo ricorsivo della navigazione ad albero
+│   ├── JsonConfigEditor.vue    # Editor completo e importazione dei campi
+│   ├── JsonConfigNode.vue      # Controlli ricorsivi per proprietà e valori
+│   ├── configSchema.ts         # Risoluzione locale del profilo schema
+│   ├── dabEditorSchema.json    # Profilo DAB 2.1.7 compatibile con il formato richiesto
+│   ├── jsonConfig.ts           # Tipi JSON e unione dei campi
 │   ├── main.ts                # Bootstrap dell'applicazione Vue
 │   └── style.css              # Stili globali
 ├── index.html
@@ -276,14 +308,15 @@ jsonDescriptionManage/
 - Il download viene generato nel browser tramite un `Blob`.
 
 Evita di usare la persistenza locale come unico archivio per file importanti: esporta periodicamente una copia aggiornata.
+Le configurazioni possono contenere stringhe di connessione e credenziali: evita segreti in chiaro e usa **Rimuovi file** per cancellare la copia memorizzata nel browser.
 
 ---
 
 ## Limiti attuali
 
-- Sono modificabili le proprietà chiamate esattamente `description` con valore stringa.
-- La creazione di nuove descrizioni è limitata alle posizioni previste dallo schema DAB 2.1.7 integrato.
-- Non è presente una validazione tramite JSON Schema.
+- La scheda Descrizioni modifica solo le proprietà chiamate esattamente `description` con valore stringa; la scheda Configurazione DAB permette di modificare il documento completo.
+- La creazione guidata delle descrizioni è limitata alle posizioni del profilo DAB 2.1.7 integrato, inclusi i parametri a livello entità.
+- I suggerimenti dello schema e i vincoli dei controlli non sostituiscono una validazione completa tramite JSON Schema. **Valida e scarica** verifica la sintassi JSON.
 - Non è previsto il salvataggio automatico del file direttamente sul percorso originale del computer: l'output viene scaricato come nuovo file.
 - Le preferenze e il workspace non vengono sincronizzati tra dispositivi.
 - L'anteprima disponibile nell'editor mostra il sorgente Markdown, non un rendering HTML formattato.
