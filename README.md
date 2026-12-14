@@ -88,7 +88,7 @@ L'applicazione lavora interamente nel browser: il file non viene inviato a un ba
 Dopo l'importazione, apri **Configurazione DAB** per modificare anche la struttura e i valori del documento:
 
 - Stringhe, numeri, booleani, valori null, oggetti e array, con selettori per le enumerazioni.
-- Aggiunta delle proprietà suggerite dal profilo schema locale, incluse quelle inizialmente assenti.
+- Aggiunta delle proprietà suggerite dal profilo schema attivo, incluse quelle inizialmente assenti.
 - Creazione e rinomina delle entità e delle altre proprietà con nomi dinamici.
 - Aggiunta, eliminazione e riordino degli elementi degli array.
 - Conferma prima di eliminare un valore o sostituirlo cambiandone il tipo.
@@ -103,13 +103,15 @@ In **Aggiungi o importa campi di un'entità**, seleziona l'entità e incolla i n
 
 L'importazione unisce i campi per nome: aggiunge i campi e i metadati mancanti, senza sovrascrivere valori già presenti. I nomi duplicati o i formati non validi vengono segnalati senza modificare il documento. Se esistono `source.key-fields`, i nuovi campi ricevono il corrispondente valore `primary-key`; la proprietà originaria non viene eliminata automaticamente.
 
-Il profilo dell'editor deriva dallo schema DAB 2.1.7 fornito, ma **i nuovi parametri vengono creati in `entities.<nome>.parameters`**, per compatibilità con il formato richiesto. Lo schema ufficiale li colloca invece in `source.parameters`. I parametri preesistenti restano nella posizione originale. L'app non migra automaticamente le proprietà deprecate e non garantisce la conformità completa allo schema ufficiale.
+Il profilo dell'editor deriva dallo schema DAB indicato dal documento, ma **i nuovi parametri vengono creati in `entities.<nome>.parameters`** quando previsti dallo schema originale, per compatibilità con il formato richiesto. Lo schema ufficiale li colloca invece in `source.parameters`. I parametri preesistenti restano nella posizione originale. L'app non migra automaticamente le proprietà deprecate e non garantisce la conformità completa allo schema ufficiale.
 
 I nomi delle colonne devono essere inseriti o importati: l'app non si collega al database e non li può ricavare dal solo schema di configurazione. Il profilo locale si può rigenerare dallo schema originale con `node scripts/generate-dab-editor-schema.mjs <percorso-schema-2.1.7>`.
 
 ### Creazione delle descrizioni per Data API builder
 
-Il comando **Schema DAB 2.1.7** nel pannello di navigazione abilita la creazione dei campi previsti dallo [schema di configurazione DAB 2.1.7](https://github.com/Azure/data-api-builder/releases/download/v2.1.7/dab.draft.schema.json). Si attiva automaticamente se il documento contiene un `$schema` riconoscibile di Data API builder; per configurazioni senza riferimento allo schema, attivalo manualmente.
+Il comando **DAB schema** nel pannello di navigazione abilita la creazione delle descrizioni previste dal profilo attivo. Si attiva automaticamente se il documento contiene un `$schema` DAB riconoscibile; per configurazioni senza riferimento allo schema, attivalo manualmente.
+
+Per un URL ufficiale di release DAB, l'app scarica lo schema sorgente dal tag corrispondente su `raw.githubusercontent.com` (l'asset di release non è accessibile dai browser tramite CORS). Per `releases/latest/download` consulta anche l'API pubblica GitHub per individuare il tag. Sono supportati riferimenti ufficiali versionati e allo schema `main`; URL diversi o schemi non disponibili producono un errore, con un pulsante per riprovare, senza usare silenziosamente un'altra versione. Senza `$schema` viene usato il profilo locale 2.1.7. Il JSON e i valori di configurazione non vengono inviati.
 
 La gerarchia mostra **Aggiungi description** solo negli oggetti già presenti supportati dal profilo dell'editor:
 
@@ -122,7 +124,7 @@ La gerarchia mostra **Aggiungi description** solo negli oggetti già presenti su
 
 Premendo **Aggiungi description** viene inserita una stringa vuota e si apre l'editor Markdown per scriverla. Le voci da aggiungere non contano come descrizioni esistenti e non modificano il JSON finché non vengono attivate. Non vengono creati contenitori mancanti né sostituite proprietà `description` già presenti, nemmeno se non testuali.
 
-Il riferimento è fisso alla versione 2.1.7, con le eccezioni per i parametri a livello entità e `data-source.description` descritte sopra. Non vengono scaricati schemi né validata l'intera configurazione DAB. La funzione è disponibile anche nell'estensione VS Code; nella Web app la scelta e i campi creati vengono salvati nel workspace locale.
+Oltre alle posizioni previste dalla versione caricata, restano disponibili le eccezioni di compatibilità descritte sopra. Se lo schema non è disponibile, le descrizioni esistenti restano modificabili, ma i suggerimenti dello schema sono disabilitati. Non viene validata l'intera configurazione DAB. La funzione è disponibile anche nell'estensione VS Code; nella Web app la scelta e i campi creati vengono salvati nel workspace locale.
 
 ### Editor Markdown
 
@@ -304,6 +306,7 @@ jsonDescriptionManage/
 │   ├── JsonConfigNode.vue      # Controlli ricorsivi per proprietà e valori
 │   ├── configSchema.ts         # Risoluzione locale del profilo schema
 │   ├── dabEditorSchema.json    # Profilo DAB 2.1.7 compatibile con il formato richiesto
+│   ├── loadDabSchema.ts        # Caricamento degli schemi DAB ufficiali
 │   ├── jsonConfig.ts           # Tipi JSON e unione dei campi
 │   ├── main.ts                # Bootstrap dell'applicazione Vue
 │   └── style.css              # Stili globali
@@ -342,7 +345,7 @@ Le configurazioni possono contenere stringhe di connessione e credenziali: evita
 ## Limiti attuali
 
 - La scheda Descrizioni modifica solo le proprietà chiamate esattamente `description` con valore stringa; la scheda Configurazione DAB permette di modificare il documento completo.
-- La creazione guidata delle descrizioni è limitata alle posizioni del profilo DAB 2.1.7 integrato, inclusi i parametri a livello entità.
+- La creazione guidata usa lo schema DAB attivo e le posizioni di compatibilità; i riferimenti esterni diversi dagli URL ufficiali supportati non vengono scaricati.
 - I suggerimenti dello schema e i vincoli dei controlli non sostituiscono una validazione completa tramite JSON Schema. **Valida e scarica** verifica la sintassi JSON.
 - Non è previsto il salvataggio automatico del file direttamente sul percorso originale del computer: l'output viene scaricato come nuovo file.
 - Le preferenze e il workspace non vengono sincronizzati tra dispositivi.

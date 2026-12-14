@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import JsonConfigNode from './JsonConfigNode.vue'
-import { dabEditorSchema } from './configSchema'
+import { createSchemaTools } from './configSchema'
+import type { EditorSchema } from './configSchema'
 import { extractFields, isJsonObject, mergeEntityFields, parseFieldNames } from './jsonConfig'
 import type { JsonValue } from './jsonConfig'
 
-const props = defineProps<{ modelValue: JsonValue }>()
+const props = defineProps<{ modelValue: JsonValue; schema: EditorSchema | null }>()
 const emit = defineEmits<{ 'update:modelValue': [value: JsonValue] }>()
+const schemaTools = computed(() => createSchemaTools(props.schema ?? true))
 const error = ref('')
 const notice = ref('')
 const selectedEntity = ref('')
@@ -76,8 +78,7 @@ async function importFields(event: Event) {
         entity, as shown in the example format.
       </p>
       <p>
-        The editor profile is based on DAB 2.1.7; it does not fully validate against the official
-        schema. No database connection is made.
+        The editor profile does not fully validate against the official schema. No database connection is made.
       </p>
     </div>
     <details class="config-field-tools">
@@ -123,7 +124,8 @@ async function importFields(event: Event) {
     <p v-if="notice" class="config-feedback" role="status">{{ notice }}</p>
     <JsonConfigNode
       :model-value="modelValue"
-      :schema="dabEditorSchema"
+      :schema="schema ?? true"
+      :tools="schemaTools"
       label="Documento"
       :path="[]"
       @update:model-value="emit('update:modelValue', $event)"

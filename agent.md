@@ -57,11 +57,12 @@ Usare le versioni e i vincoli effettivi presenti in `package.json` e `package-lo
 - `src/App.vue`: componente principale. Gestisce workspace, caricamento e serializzazione JSON, ricerca delle descrizioni, navigazione, selezione, temi, ridimensionamento del pannello, persistenza browser e bridge con VS Code.
 - `src/DescriptionTreeNode.vue`: componente ricorsivo per visualizzare i nodi dell'albero e lo stato espanso/compresso.
 - `src/MarkdownEditor.vue`: editor CodeMirror e toolbar Markdown.
-- `src/dabSchema.ts`: posizioni che consentono `description` nella configurazione DAB 2.1.7 e riconoscimento del riferimento `$schema`.
+- `src/dabSchema.ts`: posizioni di compatibilità e ricerca delle proprietà `description` nello schema DAB attivo.
 - `src/JsonConfigEditor.vue`: editor della configurazione completa e inserimento/importazione dei campi.
 - `src/JsonConfigNode.vue`: editor ricorsivo tipizzato per proprietà, valori e array.
 - `src/jsonConfig.ts`: modello JSON condiviso e funzioni di importazione/unione dei campi.
-- `src/configSchema.ts`: risoluzione locale di riferimenti, alternative, condizioni e valori iniziali del profilo schema.
+- `src/configSchema.ts`: risoluzione per schema di riferimenti, alternative, condizioni e valori iniziali del profilo.
+- `src/loadDabSchema.ts`: caricamento degli schemi DAB pubblici da tag ufficiali, senza inviare il documento utente.
 - `src/dabEditorSchema.json`: profilo DAB 2.1.7 con parametri a livello entità e `data-source.description`; generato da `scripts/generate-dab-editor-schema.mjs` a partire dallo schema originale, senza configurazioni utente.
 - `src/main.ts`: bootstrap dell'app Vue.
 - `src/style.css`: stili globali e temi.
@@ -104,17 +105,18 @@ Non introdurre conversioni automatiche di valori non stringa in stringhe. I camb
 
 ### Creazione guidata DAB
 
-- Il comando **Schema DAB 2.1.7** abilita le voci **Aggiungi description**. Si attiva automaticamente per riferimenti `$schema` DAB riconosciuti e può essere attivato manualmente per configurazioni prive del riferimento.
+- Il comando **DAB schema** abilita le voci **Aggiungi description**. Si attiva automaticamente per riferimenti `$schema` DAB riconosciuti e può essere attivato manualmente per configurazioni prive del riferimento.
 - Integrare le posizioni del profilo fisso 2.1.7: `data-source`, `runtime.mcp`, `entities.<nome>`, `entities.<nome>.fields[]`, `entities.<nome>.parameters[]` e i parametri preesistenti in `entities.<nome>.source.parameters[]`. `data-source.description` è un'estensione del profilo locale, non dello schema ufficiale.
 - Mostrare le voci anche nei rami senza descrizioni esistenti, ma non contarle tra le descrizioni già create.
 - Creare una stringa vuota e selezionarla nell'editor solo dopo l'azione esplicita dell'utente. Non creare contenitori mancanti e non sovrascrivere proprietà già presenti, anche se non testuali.
 - Mantenere gli identificatori di selezione e di espansione compatibili con i workspace esistenti; distinguere indici degli array e chiavi degli oggetti durante il controllo delle posizioni consentite.
 - La funzione opera anche in VS Code tramite il bridge esistente. Nel browser, salvare la modalità DAB nel workspace v2 mantenendo compatibilità con i salvataggi precedenti.
-- Le regole integrate non sono un validatore completo JSON Schema e non richiedono chiamate di rete.
+- Caricare la versione DAB indicata da `$schema` da `raw.githubusercontent.com`, limitando gli URL ai percorsi ufficiali; per `latest` risolvere prima il tag tramite l'API GitHub. Non trasmettere il documento o i suoi valori. Senza `$schema`, usare il profilo locale 2.1.7. Se lo schema non è disponibile, mostrare l'errore e disabilitare i suggerimenti, senza sostituirlo silenziosamente.
+- Le regole integrate non sono un validatore completo JSON Schema; applicare le eccezioni di compatibilità anche allo schema caricato.
 
 ### Editor configurazione completo
 
-- Permettere la modifica esplicita di tutte le proprietà e dei tipi JSON, mantenendo i valori preesistenti anche se non previsti dal profilo. Usare enumerazioni e suggerimenti locali, non richieste di rete.
+- Permettere la modifica esplicita di tutte le proprietà e dei tipi JSON, mantenendo i valori preesistenti anche se non previsti dal profilo. Usare enumerazioni e suggerimenti dello schema attivo.
 - I nuovi parametri devono essere proposti in `entities.<nome>.parameters`, come richiesto dall'utente, non in `source.parameters`. Documentare questa differenza dallo schema ufficiale; non spostare parametri esistenti automaticamente.
 - Permettere l'inserimento manuale dei nomi campo e l'importazione da un array, un oggetto con fields o una configurazione con la stessa entità.
 - Unire per nome senza sovrascrivere metadati esistenti; segnalare nomi duplicati, strutture invalide ed entità non corrispondenti senza cambiare il documento.

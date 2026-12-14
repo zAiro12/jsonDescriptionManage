@@ -1,13 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import {
-  createSchemaValue,
-  propertySchema,
-  resolveSchema,
-  schemaEnum,
-  schemaTypes,
-} from './configSchema'
-import type { EditorSchema } from './configSchema'
+import type { createSchemaTools, EditorSchema } from './configSchema'
 import { formatJsonPath, isJsonObject, jsonType } from './jsonConfig'
 import type { JsonPath, JsonType, JsonValue } from './jsonConfig'
 
@@ -15,6 +8,7 @@ const props = withDefaults(
   defineProps<{
     modelValue: JsonValue
     schema?: EditorSchema
+    tools: ReturnType<typeof createSchemaTools>
     label: string
     path: JsonPath
     removable?: boolean
@@ -42,9 +36,9 @@ function submitRename() {
   emit('rename', renamedLabel.value)
   renaming.value = false
 }
-const effective = computed(() => resolveSchema(props.schema, props.modelValue))
+const effective = computed(() => props.tools.resolveSchema(props.schema, props.modelValue))
 const pathLabel = computed(() => formatJsonPath(props.path))
-const allowedTypes = computed(() => schemaTypes(props.schema))
+const allowedTypes = computed(() => props.tools.schemaTypes(props.schema))
 const currentType = computed(() => {
   const type = jsonType(props.modelValue)
   return type === 'number' &&
@@ -53,7 +47,7 @@ const currentType = computed(() => {
     ? 'integer'
     : type
 })
-const choices = computed(() => schemaEnum(props.schema))
+const choices = computed(() => props.tools.schemaEnum(props.schema))
 const choiceIndex = computed(
   () =>
     choices.value?.findIndex(
@@ -104,9 +98,9 @@ function addProperty(name: string) {
     if (!isJsonObject(props.modelValue)) throw new Error('The container is not an object.')
     if (!name.trim()) throw new Error('Enter a property name.')
     if (Object.hasOwn(props.modelValue, name)) throw new Error('The property already exists.')
-    const child = propertySchema(effective.value, name)
+    const child = props.tools.propertySchema(effective.value, name)
     if (child === false) throw new Error('This name is not allowed by the schema profile.')
-    updateProperty(name, createSchemaValue(child))
+    updateProperty(name, props.tools.createSchemaValue(child))
     customName.value = ''
   })
 }
@@ -124,7 +118,7 @@ function renameProperty(oldName: string, newName: string) {
     if (!newName.trim()) throw new Error('Enter a property name.')
     if (oldName === newName) return
     if (Object.hasOwn(props.modelValue, newName)) throw new Error('This name is already in use.')
-    if (propertySchema(effective.value, newName) === false)
+    if (props.tools.propertySchema(effective.value, newName) === false)
       throw new Error('This name is not allowed by the schema profile.')
     emit(
       'update:modelValue',
@@ -164,7 +158,7 @@ function changeType(event: Event) {
     !window.confirm(`Change the type of ${pathLabel.value}? The current value will be replaced.`)
   )
     return
-  perform(() => emit('update:modelValue', createSchemaValue(props.schema, type)))
+  perform(() => emit('update:modelValue', props.tools.createSchemaValue(props.schema, type)))
 }
 
 function changePrimitive(event: Event) {
@@ -203,7 +197,7 @@ function appendItem() {
     if (!Array.isArray(props.modelValue)) throw new Error('The value is not an array.')
     emit('update:modelValue', [
       ...props.modelValue,
-      createSchemaValue(effective.value.items ?? true),
+      props.tools.createSchemaValue(effective.value.items ?? true),
     ])
   })
 }
@@ -284,6 +278,7 @@ function requestRemoval() {
           <JsonConfigNode
             :model-value="item"
             :schema="effective.items ?? true"
+            :tools="tools"
             :label="
               isJsonObject(item) && typeof item.name === 'string'
                 ? `[${index}] ${item.name}`
@@ -310,7 +305,8 @@ function requestRemoval() {
           v-for="(value, key) in modelValue"
           :key="key"
           :model-value="value"
-          :schema="propertySchema(effective, key)"
+          :schema="tools.propertySchema(effective, key)"
+          :tools="tools"
           :label="String(key)"
           :path="[...path, String(key)]"
           removable

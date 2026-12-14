@@ -1,4 +1,6 @@
-import type { JsonPath } from './jsonConfig'
+import { isJsonObject } from './jsonConfig.ts'
+import type { JsonPath, JsonValue } from './jsonConfig'
+import type { createSchemaTools, EditorSchema } from './configSchema'
 export type { JsonPath } from './jsonConfig'
 
 // Description-bearing locations from the DAB v2.1.7 runtime configuration schema:
@@ -17,6 +19,33 @@ export function canCreateDabDescription(path: JsonPath, value: unknown): boolean
     && path[2] === 'source'
     && path[3] === 'parameters'
     && typeof path[4] === 'number'
+}
+
+export function canCreateSchemaDescription(
+  root: JsonValue,
+  path: JsonPath,
+  schema: EditorSchema,
+  tools: ReturnType<typeof createSchemaTools>,
+): boolean {
+  let value: JsonValue = root
+  let current = schema
+  for (const part of path) {
+    const resolved = tools.resolveSchema(current, value)
+    if (typeof part === 'number' && Array.isArray(value)) {
+      const child = value[part]
+      if (child === undefined) return false
+      value = child
+      current = resolved.items ?? true
+    } else if (typeof part === 'string' && isJsonObject(value) && Object.hasOwn(value, part)) {
+      value = value[part] ?? null
+      current = tools.propertySchema(resolved, part)
+    } else {
+      return false
+    }
+  }
+  if (!isJsonObject(value) || Object.hasOwn(value, 'description')) return false
+  const description = tools.resolveSchema(current, value).properties?.description
+  return description !== undefined && description !== false && tools.schemaTypes(description).includes('string')
 }
 
 export function isDabSchemaUri(value: unknown): boolean {

@@ -70,7 +70,7 @@ export class JsonDescriptionEditorProvider implements vscode.CustomTextEditorPro
 
     html = html.replace(/(["'])\.\/assets\//g, `$1${assetBase}/`)
     html = html.replace('<head>', `<head>
-      <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${webview.cspSource} data:; style-src ${webview.cspSource} 'unsafe-inline'; script-src ${webview.cspSource}; font-src ${webview.cspSource} data:;">
+      <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${webview.cspSource} data:; style-src ${webview.cspSource} 'unsafe-inline'; script-src ${webview.cspSource}; font-src ${webview.cspSource} data:; connect-src https://raw.githubusercontent.com https://api.github.com;">
     `)
     return html
   }

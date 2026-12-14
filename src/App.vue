@@ -3,7 +3,10 @@ import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, shallow
 import DescriptionTreeNode from './DescriptionTreeNode.vue'
 import { filterDescriptionTree } from './descriptionTree'
 import type { DescriptionTreeItem } from './descriptionTree'
-import { canCreateDabDescription, isDabSchemaUri } from './dabSchema'
+import { canCreateDabDescription, canCreateSchemaDescription, isDabSchemaUri } from './dabSchema'
+import { createSchemaTools, dabEditorSchema } from './configSchema'
+import type { EditorSchema } from './configSchema'
+import { loadDabSchema } from './loadDabSchema'
 import { formatJsonPath as formatPath, isJsonObject as isRecord } from './jsonConfig'
 import type { JsonPath, JsonValue } from './jsonConfig'
 
@@ -26,6 +29,13 @@ const notice = ref('')
 const activeId = ref('')
 const treeSearch = ref('')
 const useDabSchema = ref(false)
+const activeSchema = shallowRef<EditorSchema | null>(null)
+const schemaLabel = ref('')
+const schemaError = ref('')
+const schemaLoading = ref(false)
+const schemaReload = ref(0)
+const schemaTools = computed(() => createSchemaTools(activeSchema.value ?? true))
+const schemaReference = computed(() => isRecord(data.value) ? data.value.$schema : undefined)
 const editorMode = ref<'descriptions' | 'configuration'>('descriptions')
 type ThemeMode = 'dark' | 'light'
 const theme = ref<ThemeMode>('dark')
@@ -141,6 +151,44 @@ function showNotice(message: string, duration = 2800) {
 
 restoreWorkspace()
 document.documentElement.dataset.theme = theme.value
+
+watch([hasLoaded, schemaReference, schemaReload], async ([loaded, reference], _previous, onCleanup) => {
+  activeSchema.value = null
+  schemaError.value = ''
+  schemaLabel.value = ''
+  schemaLoading.value = false
+  if (!loaded) return
+  if (reference === undefined) {
+    activeSchema.value = dabEditorSchema
+    schemaLabel.value = '2.1.7 (local profile)'
+    return
+  }
+  if (typeof reference !== 'string') {
+    schemaError.value = 'The $schema property must be a supported DAB schema URL.'
+    return
+  }
+  const controller = new AbortController()
+  let cancelled = false
+  const timeout = window.setTimeout(() => controller.abort(), 15000)
+  onCleanup(() => {
+    cancelled = true
+    window.clearTimeout(timeout)
+    controller.abort()
+  })
+  schemaLoading.value = true
+  try {
+    const result = await loadDabSchema(reference, controller.signal)
+    if (cancelled) return
+    activeSchema.value = result.schema
+    schemaLabel.value = result.label
+  } catch (err) {
+    if (cancelled) return
+    schemaError.value = err instanceof Error ? err.message : 'Unable to load the DAB schema.'
+  } finally {
+    window.clearTimeout(timeout)
+    if (!cancelled) schemaLoading.value = false
+  }
+}, { immediate: true })
 
 watch(theme, (value) => {
   document.documentElement.dataset.theme = value
@@ -266,7 +314,8 @@ function buildDescriptionTree(root: JsonValue): { nodes: DescriptionTreeItem[]; 
         if (childNode) children.push(childNode)
       }
     }
-    if (useDabSchema.value && canCreateDabDescription(path, value)) {
+    if (useDabSchema.value && activeSchema.value &&
+      (canCreateDabDescription(path, value) || canCreateSchemaDescription(root, path, activeSchema.value, schemaTools.value))) {
       const childPath = [...path, 'description']
       const entry: DescriptionEntry = {
         id: JSON.stringify(childPath.map(String)),
@@ -469,6 +518,11 @@ async function resetFile() {
     </section>
 
     <div v-if="error" class="message message-error"><strong>Error</strong> {{ error }}</div>
+    <div v-if="hasLoaded && schemaError" class="message message-error" role="alert">
+      <strong>Schema error:</strong> {{ schemaError }} Schema suggestions are unavailable.
+      <button type="button" @click="schemaReload++">Retry</button>
+    </div>
+    <div v-else-if="hasLoaded && schemaLoading" class="message" role="status">Loading DAB schema…</div>
     <div v-if="notice" class="message message-success"><strong>✓</strong> {{ notice }}</div>
 
     <nav v-if="hasLoaded" class="workspace-tabs" aria-label="Editor mode">
@@ -503,8 +557,8 @@ async function resetFile() {
           </div>
           <span class="tree-total">{{ descriptions.length }}</span>
         </div>
-        <button class="schema-toggle" type="button" :aria-pressed="useDabSchema" title="Allow descriptions defined by the DAB 2.1.7 configuration schema to be created." @click="useDabSchema = !useDabSchema">
-          DAB 2.1.7 schema: {{ useDabSchema ? 'enabled' : 'disabled' }}
+        <button class="schema-toggle" type="button" :disabled="!activeSchema" :aria-pressed="useDabSchema" title="Allow descriptions supported by the active DAB schema profile to be created." @click="useDabSchema = !useDabSchema">
+          DAB schema {{ schemaLabel }}: {{ useDabSchema ? 'enabled' : 'disabled' }}
         </button>
         <input v-model="treeSearch" class="tree-search" type="search" aria-label="Search fields" placeholder="Search fields or paths" />
         <p v-if="useDabSchema" class="schema-help">{{ missingDescriptions.length }} descriptions to add. Fields are created only when you click Add.</p>
@@ -572,7 +626,7 @@ async function resetFile() {
       </section>
     </section>
 
-    <JsonConfigEditor v-else :model-value="data" @update:model-value="data = $event" />
+    <JsonConfigEditor v-else :model-value="data" :schema="activeSchema" @update:model-value="data = $event" />
 
     <footer>
       <span>JSON DESCRIPTION MANAGER</span>
