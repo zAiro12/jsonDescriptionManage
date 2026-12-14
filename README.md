@@ -23,6 +23,10 @@
 - **Download manuale VSIX:** [Scarica l'ultima versione](https://github.com/zAiro12/jsonDescriptionManage/releases/latest/download/json-description-manager.vsix)
 - **Codice sorgente:** [GitHub](https://github.com/zAiro12/jsonDescriptionManage)
 
+### Versione 0.4.2
+
+- Aggiornamento di versione senza modifiche funzionali rispetto alla 0.4.1.
+
 ### Versione 0.4.1
 
 - Riconoscimento automatico e validazione offline dei meta-schemi JSON Schema ufficiali supportati.
@@ -52,7 +56,7 @@ Il workflow **Package VS Code Extension** crea il VSIX e pubblica o aggiorna la 
 Prima di un nuovo rilascio, aggiornare la versione con npm e pubblicare il commit:
 
 ```bash
-npm version 0.4.1 --no-git-tag-version --ignore-scripts
+npm version 0.4.2 --no-git-tag-version --ignore-scripts
 npm test
 npm run build:all
 # Creare il commit delle modifiche, quindi:
