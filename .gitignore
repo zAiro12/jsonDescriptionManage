@@ -40,3 +40,4 @@ __screenshots__/
 
 # VS Code extension bundle
 dist-extension
+schemaValidators.mjs

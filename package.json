@@ -1,14 +1,20 @@
 {
   "name": "json-description-manager",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "type": "module",
   "scripts": {
+    "prestart": "node scripts/generate-schema-validators.mjs --if-missing",
     "start": "vite",
+    "predev": "node scripts/generate-schema-validators.mjs --if-missing",
     "dev": "vite",
+    "prebuild": "node scripts/generate-schema-validators.mjs",
     "build": "run-p type-check \"build-only {@}\" --",
+    "prebuild-only": "node scripts/generate-schema-validators.mjs --if-missing",
     "preview": "vite preview",
     "build-only": "vite build",
+    "pretype-check": "node scripts/generate-schema-validators.mjs --if-missing",
     "type-check": "vue-tsc --build",
+    "pretest": "node scripts/generate-schema-validators.mjs --if-missing",
     "test": "node --experimental-strip-types --test src/__tests__/*.test.ts",
     "lint": "run-s \"lint:*\"",
     "lint:oxlint": "oxlint . --fix",
@@ -28,6 +34,9 @@
     "vue-router": "^5.6.1"
   },
   "devDependencies": {
+    "ajv": "^8.20.0",
+    "ajv-draft-04": "^1.0.0",
+    "ajv-formats": "^3.0.1",
     "@tsconfig/node26": "^26.0.2",
     "@types/node": "^26.6.12",
     "@vitejs/plugin-vue": "^6.1.1",

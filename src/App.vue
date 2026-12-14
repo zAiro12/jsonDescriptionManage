@@ -7,6 +7,7 @@ import { canCreateDabDescription, canCreateSchemaDescription, isDabSchemaUri, sh
 import { createSchemaTools, dabEditorSchema } from './configSchema'
 import type { EditorSchema } from './configSchema'
 import { loadDabSchema } from './loadDabSchema'
+import { isJsonMetaSchemaReference, validateSchemaDocument } from './schemaValidation'
 import { formatJsonPath as formatPath, isJsonObject as isRecord } from './jsonConfig'
 import type { JsonPath, JsonValue } from './jsonConfig'
 
@@ -36,7 +37,8 @@ const schemaLoading = ref(false)
 const schemaReload = ref(0)
 const schemaTools = computed(() => createSchemaTools(activeSchema.value ?? true))
 const schemaReference = computed(() => isRecord(data.value) ? data.value.$schema : undefined)
-const schemaRequested = computed(() => shouldLoadDabSchema(schemaReference.value, useDabSchema.value))
+const isSchemaDocument = computed(() => isJsonMetaSchemaReference(schemaReference.value))
+const schemaRequested = computed(() => !isSchemaDocument.value && shouldLoadDabSchema(schemaReference.value, useDabSchema.value))
 const editorMode = ref<'descriptions' | 'configuration'>('descriptions')
 type ThemeMode = 'dark' | 'light'
 const theme = ref<ThemeMode>('dark')
@@ -419,12 +421,7 @@ async function handleFileDrop(event: DragEvent) {
   if (file) await importFile(file)
 }
 
-function validateAndDownload() {
-  if (isVsCode) {
-    sendDocumentToHost()
-    showNotice('Valid JSON: use VS Code’s Save command to save the file.')
-    return
-  }
+async function validateAndDownload() {
   error.value = ''
   notice.value = ''
   if (!hasLoaded.value) return
@@ -432,7 +429,23 @@ function validateAndDownload() {
   try {
     const serialized = JSON.stringify(data.value, null, 2)
     if (typeof serialized !== 'string') throw new Error('The content cannot be serialized.')
-    JSON.parse(serialized)
+    const snapshot: unknown = JSON.parse(serialized)
+    const validation = await validateSchemaDocument(snapshot)
+    if (JSON.stringify(data.value, null, 2) !== serialized) {
+      throw new Error('The document changed during validation. Try again.')
+    }
+    if (validation.kind === 'unsupported') {
+      throw new Error(`Unsupported JSON Schema meta-schema: ${validation.reference}`)
+    }
+    if (validation.kind === 'invalid') {
+      const details = validation.errors.slice(0, 5).join('; ')
+      const remaining = validation.errors.length - 5
+      throw new Error(`JSON Schema is invalid: ${details}${remaining > 0 ? `; and ${remaining} more error(s)` : ''}`)
+    }
+    if (isVsCode) {
+      showNotice('JSON Schema is valid. Use VS Code’s Save command to save the file.')
+      return
+    }
     const blob = new Blob([serialized + '\n'], { type: 'application/json;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const anchor = document.createElement('a')
@@ -442,7 +455,7 @@ function validateAndDownload() {
     anchor.click()
     anchor.remove()
     window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-    showNotice('Valid JSON: download started.')
+    showNotice(validation.kind === 'valid' ? 'Valid JSON Schema: download started.' : 'Valid JSON: download started.')
   } catch (err) {
     error.value = err instanceof Error ? `Validation failed: ${err.message}` : 'An error occurred during validation.'
   }
@@ -512,8 +525,8 @@ async function resetFile() {
         <button class="button button-theme" type="button" :aria-pressed="theme === 'dark'" @click="toggleTheme">
           {{ theme === 'dark' ? 'Light theme' : 'Dark theme' }}
         </button>
-        <button v-if="!isVsCode" class="button button-primary" :disabled="!hasLoaded" @click="validateAndDownload">
-          <span aria-hidden="true">↓</span> Validate and download
+        <button v-if="!isVsCode || isSchemaDocument" class="button button-primary" :disabled="!hasLoaded" @click="validateAndDownload">
+          <span v-if="!isVsCode" aria-hidden="true">↓</span> {{ isVsCode ? 'Validate schema' : 'Validate and download' }}
         </button>
       </div>
     </section>
@@ -528,7 +541,7 @@ async function resetFile() {
 
     <nav v-if="hasLoaded" class="workspace-tabs" aria-label="Editor mode">
       <button type="button" class="button button-secondary" :aria-pressed="editorMode === 'descriptions'" @click="editorMode = 'descriptions'">Descriptions</button>
-      <button type="button" class="button button-secondary" :aria-pressed="editorMode === 'configuration'" @click="editorMode = 'configuration'; useDabSchema = true">DAB Configuration</button>
+      <button type="button" class="button button-secondary" :aria-pressed="editorMode === 'configuration'" @click="editorMode = 'configuration'; if (!isSchemaDocument) useDabSchema = true">{{ isSchemaDocument ? 'JSON Schema' : 'DAB Configuration' }}</button>
     </nav>
 
     <section
@@ -558,11 +571,11 @@ async function resetFile() {
           </div>
           <span class="tree-total">{{ descriptions.length }}</span>
         </div>
-        <button class="schema-toggle" type="button" :disabled="schemaLoading" :aria-pressed="useDabSchema" title="Allow descriptions supported by the active DAB schema profile to be created." @click="useDabSchema = !useDabSchema">
+        <button v-if="!isSchemaDocument" class="schema-toggle" type="button" :disabled="schemaLoading" :aria-pressed="useDabSchema" title="Allow descriptions supported by the active DAB schema profile to be created." @click="useDabSchema = !useDabSchema">
           DAB schema {{ schemaLabel }}: {{ useDabSchema ? 'enabled' : 'disabled' }}
         </button>
         <input v-model="treeSearch" class="tree-search" type="search" aria-label="Search fields" placeholder="Search fields or paths" />
-        <p v-if="useDabSchema" class="schema-help">{{ missingDescriptions.length }} descriptions to add. Fields are created only when you click Add.</p>
+        <p v-if="useDabSchema && !isSchemaDocument" class="schema-help">{{ missingDescriptions.length }} descriptions to add. Fields are created only when you click Add.</p>
         <p class="tree-help">Expand objects to navigate the document structure, then select a description to edit.</p>
         <div v-if="descriptionTree.length" class="tree-scroll">
           <DescriptionTreeNode
@@ -627,7 +640,7 @@ async function resetFile() {
       </section>
     </section>
 
-    <JsonConfigEditor v-else :model-value="data" :schema="activeSchema" @update:model-value="data = $event" />
+    <JsonConfigEditor v-else :model-value="data" :schema="activeSchema" :schema-document="isSchemaDocument" @update:model-value="data = $event" />
 
     <footer>
       <span>JSON DESCRIPTION MANAGER</span>

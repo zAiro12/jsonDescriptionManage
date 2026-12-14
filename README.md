@@ -23,6 +23,11 @@
 - **Download manuale VSIX:** [Scarica l'ultima versione](https://github.com/zAiro12/jsonDescriptionManage/releases/latest/download/json-description-manager.vsix)
 - **Codice sorgente:** [GitHub](https://github.com/zAiro12/jsonDescriptionManage)
 
+### Versione 0.4.1
+
+- Riconoscimento automatico e validazione offline dei meta-schemi JSON Schema ufficiali supportati.
+- Blocco del download per schemi non validi e validazione disponibile nell'editor VS Code.
+
 ### Versione 0.4.0
 
 - I file JSON con uno schema non DAB si aprono senza errori DAB non pertinenti; gli errori restano visibili quando si attivano le funzionalità DAB.
@@ -47,7 +52,7 @@ Il workflow **Package VS Code Extension** crea il VSIX e pubblica o aggiorna la 
 Prima di un nuovo rilascio, aggiornare la versione con npm e pubblicare il commit:
 
 ```bash
-npm version 0.4.0 --no-git-tag-version --ignore-scripts
+npm version 0.4.1 --no-git-tag-version --ignore-scripts
 npm test
 npm run build:all
 # Creare il commit delle modifiche, quindi:
@@ -210,10 +215,13 @@ Quando selezioni **Valida e scarica**, l'applicazione:
 
 1. Serializza il contenuto aggiornato con indentazione.
 2. Rilegge il risultato con `JSON.parse`.
-3. Se la validazione sintattica riesce, avvia il download.
-4. Genera un file con suffisso `-edited.json`.
+3. Per uno schema JSON con meta-schema ufficiale, verifica la conformità.
+4. Se la validazione riesce, avvia il download.
+5. Genera un file con suffisso `-edited.json`.
 
-La validazione verifica la correttezza **sintattica** del JSON. Non esegue controlli su uno schema, su campi obbligatori o su regole specifiche del progetto che ha generato il file.
+Per i file che dichiarano un meta-schema ufficiale JSON Schema, la validazione controlla anche la struttura dello schema prima del download. Sono riconosciuti automaticamente Draft-04, Draft-06, Draft-07, 2019-09 e 2020-12; i meta-schemi ufficiali non supportati vengono segnalati e bloccano il download. I controlli avvengono offline e non verificano la disponibilità dei `$ref` esterni. Per gli altri JSON la validazione resta sintattica: non verifica la conformità a uno schema esterno.
+
+Nell'estensione VS Code il pulsante **Validate schema** segnala gli errori, ma il salvataggio tramite VS Code rimane sotto il controllo dell'editor e non viene bloccato.
 
 ---
 
@@ -352,7 +360,7 @@ Le configurazioni possono contenere stringhe di connessione e credenziali: evita
 
 - La scheda Descrizioni modifica solo le proprietà chiamate esattamente `description` con valore stringa; la scheda Configurazione DAB permette di modificare il documento completo.
 - La creazione guidata usa lo schema DAB attivo e le posizioni di compatibilità; i riferimenti esterni diversi dagli URL ufficiali supportati non vengono scaricati.
-- I suggerimenti dello schema e i vincoli dei controlli non sostituiscono una validazione completa tramite JSON Schema. **Valida e scarica** verifica la sintassi JSON.
+- Per gli schemi JSON con meta-schema ufficiale supportato, **Valida e scarica** verifica anche la struttura rispetto al meta-schema; per gli altri file controlla soltanto la sintassi JSON.
 - Non è previsto il salvataggio automatico del file direttamente sul percorso originale del computer: l'output viene scaricato come nuovo file.
 - Le preferenze e il workspace non vengono sincronizzati tra dispositivi.
 - L'anteprima disponibile nell'editor mostra il sorgente Markdown, non un rendering HTML formattato.

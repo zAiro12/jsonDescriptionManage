@@ -6,7 +6,7 @@ import type { EditorSchema } from './configSchema'
 import { extractFields, isJsonObject, mergeEntityFields, parseFieldNames } from './jsonConfig'
 import type { JsonValue } from './jsonConfig'
 
-const props = defineProps<{ modelValue: JsonValue; schema: EditorSchema | null }>()
+const props = defineProps<{ modelValue: JsonValue; schema: EditorSchema | null; schemaDocument: boolean }>()
 const emit = defineEmits<{ 'update:modelValue': [value: JsonValue] }>()
 const schemaTools = computed(() => createSchemaTools(props.schema ?? true))
 const error = ref('')
@@ -70,18 +70,19 @@ async function importFields(event: Event) {
 </script>
 
 <template>
-  <section class="config-editor" aria-label="DAB configuration editor">
+  <section class="config-editor" :aria-label="schemaDocument ? 'JSON Schema editor' : 'DAB configuration editor'">
     <div class="config-editor-intro">
-      <h2>DAB Configuration</h2>
-      <p>
+      <h2>{{ schemaDocument ? 'JSON Schema' : 'DAB Configuration' }}</h2>
+      <p v-if="schemaDocument">Edit the JSON Schema document and validate it against its declared meta-schema.</p>
+      <p v-else>
         Edit properties, values, entities, and arrays. New parameters are defined directly on the
         entity, as shown in the example format.
       </p>
-      <p>
+      <p v-if="!schemaDocument">
         The editor profile does not fully validate against the official schema. No database connection is made.
       </p>
     </div>
-    <details class="config-field-tools">
+    <details v-if="!schemaDocument" class="config-field-tools">
       <summary>Add or import entity fields</summary>
       <template v-if="entities.length">
         <label
