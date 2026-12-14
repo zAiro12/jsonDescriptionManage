@@ -1,16 +1,8 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
+import type { DescriptionTreeItem } from './descriptionTree'
 
-export type DescriptionTreeItem = {
-  id: string
-  label: string
-  kind: 'branch' | 'description' | 'missing-description'
-  path?: string
-  count?: number
-  children?: DescriptionTreeItem[]
-}
-
-const props = defineProps<{ node: DescriptionTreeItem; selectedId: string }>()
+const props = defineProps<{ node: DescriptionTreeItem; selectedId: string; search: string }>()
 defineEmits<{ select: [id: string]; create: [id: string] }>()
 
 const EXPANDED_PREFIX = 'jsonDescriptionManager.tree.'
@@ -23,6 +15,15 @@ function readExpandedState(id: string): boolean {
   }
 }
 const expanded = ref(readExpandedState(props.node.id))
+const searchExpanded = ref(true)
+const isExpanded = computed(() => props.search ? searchExpanded.value : expanded.value)
+
+watch(() => props.search, () => { searchExpanded.value = true })
+
+function toggleExpanded() {
+  if (props.search) searchExpanded.value = !searchExpanded.value
+  else expanded.value = !expanded.value
+}
 
 watch(expanded, (value) => {
   try {
@@ -36,18 +37,19 @@ watch(expanded, (value) => {
 <template>
   <div class="tree-node">
     <template v-if="node.kind === 'branch'">
-      <button type="button" class="tree-branch" :aria-expanded="expanded" @click="expanded = !expanded">
-        <span class="tree-chevron" :class="{ collapsed: !expanded }">⌄</span>
+      <button type="button" class="tree-branch" :aria-expanded="isExpanded" @click="toggleExpanded">
+        <span class="tree-chevron" :class="{ collapsed: !isExpanded }">⌄</span>
         <span class="tree-folder" aria-hidden="true">▰</span>
         <span class="tree-branch-label">{{ node.label }}</span>
         <span class="tree-count">{{ node.count }}</span>
       </button>
-      <div v-if="expanded" class="tree-children">
+      <div v-if="isExpanded" class="tree-children">
         <DescriptionTreeNode
           v-for="child in node.children"
           :key="child.id"
           :node="child"
           :selected-id="selectedId"
+          :search="search"
           @select="$emit('select', $event)"
           @create="$emit('create', $event)"
         />

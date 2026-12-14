@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, shallowRef, triggerRef, watch } from 'vue'
 import DescriptionTreeNode from './DescriptionTreeNode.vue'
-import type { DescriptionTreeItem } from './DescriptionTreeNode.vue'
+import { filterDescriptionTree } from './descriptionTree'
+import type { DescriptionTreeItem } from './descriptionTree'
 import { canCreateDabDescription, isDabSchemaUri } from './dabSchema'
 import { formatJsonPath as formatPath, isJsonObject as isRecord } from './jsonConfig'
 import type { JsonPath, JsonValue } from './jsonConfig'
@@ -23,6 +24,7 @@ const fileName = ref('No file selected')
 const error = ref('')
 const notice = ref('')
 const activeId = ref('')
+const treeSearch = ref('')
 const useDabSchema = ref(false)
 const editorMode = ref<'descriptions' | 'configuration'>('descriptions')
 type ThemeMode = 'dark' | 'light'
@@ -289,7 +291,8 @@ function buildDescriptionTree(root: JsonValue): { nodes: DescriptionTreeItem[]; 
 const treeState = computed(() => hasLoaded.value
   ? buildDescriptionTree(data.value)
   : { nodes: [], entries: [] })
-const descriptionTree = computed(() => treeState.value.nodes)
+const searchQuery = computed(() => treeSearch.value.trim())
+const descriptionTree = computed(() => filterDescriptionTree(treeState.value.nodes, searchQuery.value))
 const descriptions = computed(() => treeState.value.entries.filter((entry) => !entry.missing))
 const missingDescriptions = computed(() => treeState.value.entries.filter((entry) => entry.missing))
 const selected = computed(() => descriptions.value.find((item) => item.id === activeId.value) ?? descriptions.value[0])
@@ -323,6 +326,7 @@ async function importFile(file: File) {
     if (!/\.json$/i.test(file.name)) throw new Error('Select a file with the .json extension.')
     const parsed: unknown = JSON.parse(await file.text())
     data.value = parsed as JsonValue
+    treeSearch.value = ''
     useDabSchema.value = isRecord(data.value) && isDabSchemaUri(data.value.$schema)
     hasLoaded.value = true
     fileName.value = file.name
@@ -401,6 +405,7 @@ async function resetFile() {
   hasLoaded.value = false
   fileName.value = 'No file selected'
   activeId.value = ''
+  treeSearch.value = ''
   useDabSchema.value = false
   editorMode.value = 'descriptions'
   error.value = ''
@@ -501,6 +506,7 @@ async function resetFile() {
         <button class="schema-toggle" type="button" :aria-pressed="useDabSchema" title="Allow descriptions defined by the DAB 2.1.7 configuration schema to be created." @click="useDabSchema = !useDabSchema">
           DAB 2.1.7 schema: {{ useDabSchema ? 'enabled' : 'disabled' }}
         </button>
+        <input v-model="treeSearch" class="tree-search" type="search" aria-label="Search fields" placeholder="Search fields or paths" />
         <p v-if="useDabSchema" class="schema-help">{{ missingDescriptions.length }} descriptions to add. Fields are created only when you click Add.</p>
         <p class="tree-help">Expand objects to navigate the document structure, then select a description to edit.</p>
         <div v-if="descriptionTree.length" class="tree-scroll">
@@ -509,10 +515,12 @@ async function resetFile() {
             :key="node.id"
             :node="node"
             :selected-id="selected?.id ?? ''"
+            :search="searchQuery"
             @select="activeId = $event"
             @create="createDescription"
           />
         </div>
+        <div v-else-if="searchQuery" class="tree-empty" role="status">No matching fields found.</div>
         <div v-else class="tree-empty">
           No text-valued <code>description</code> fields found in this file.
         </div>
@@ -973,6 +981,8 @@ body { overflow: hidden; }
 }
 .schema-toggle[aria-pressed='true'] { border-color: var(--ls-glaucous); }
 .schema-toggle:focus-visible { outline: 2px solid var(--ls-glaucous); outline-offset: 2px; }
+.tree-search { flex: 0 0 auto; min-width: 0; margin: 8px 4px 0; padding: 7px 8px; border: 1px solid var(--app-border); border-radius: 4px; background: var(--app-background); color: var(--app-text); font: inherit; font-size: 12px; }
+.tree-search:focus-visible { outline: 2px solid var(--ls-glaucous); outline-offset: 2px; }
 .schema-help { flex: 0 0 auto; margin: 7px 4px 0; color: var(--app-muted); font-size: 12px; line-height: 1.4; }
 .tree-scroll {
   flex: 1 1 0;
@@ -1224,7 +1234,7 @@ body { background: var(--app-background, #f2f2f2); }
   .page-actions .button { min-height: 30px; padding: 0 7px; font-size: 9px; }
   .workspace-grid {
     grid-template-columns: minmax(0,1fr);
-    grid-template-rows: minmax(105px, 24%) minmax(0,1fr);
+    grid-template-rows: minmax(160px, 35%) minmax(0,1fr);
   }
   .tree-panel {
     grid-column: 1;
@@ -1236,6 +1246,7 @@ body { background: var(--app-background, #f2f2f2); }
   .theme-dark .tree-panel { border-bottom-color: #6284bb; }
   .schema-help { display: none; }
   .schema-toggle { margin-top: 4px; padding: 4px 6px; font-size: 10px; }
+  .tree-search { margin-top: 4px; padding: 4px 6px; }
   .tree-panel-heading h2 { font-size: 14px; }
   .tree-help { display: none; }
   .tree-scroll { margin-top: 4px; }

@@ -142,6 +142,7 @@ Non introdurre conversioni automatiche di valori non stringa in stringhe. I camb
 - Rappresentare la gerarchia di oggetti e array che contiene descrizioni.
 - Distinguere contenitori e foglie `description`.
 - Consentire espansione e compressione dei rami.
+- Consentire la ricerca dei campi per nome o percorso, aprendo temporaneamente i rami corrispondenti senza alterare la selezione o le preferenze di espansione.
 - Mostrare il conteggio delle descrizioni nei rami.
 - Evidenziare la descrizione selezionata e rendere leggibile il percorso.
 - Evitare che la selezione si perda durante una modifica del contenuto.

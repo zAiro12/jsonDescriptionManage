@@ -75,6 +75,7 @@ L'applicazione lavora interamente nel browser: il file non viene inviato a un ba
 - Mostra la gerarchia di oggetti e array che contengono descrizioni.
 - Distingue i contenitori dalle singole proprietà `description`.
 - Permette di espandere e comprimere i nodi.
+- Filtra i campi per nome o percorso, senza distinguere maiuscole e minuscole; i rami corrispondenti vengono aperti temporaneamente.
 - Mostra il numero di descrizioni contenute in ciascun ramo.
 - Evidenzia la descrizione selezionata e ne mostra il percorso completo.
 - Consente di ridimensionare il pannello laterale trascinando il divisore, come in VS Code.
