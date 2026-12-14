@@ -3,7 +3,7 @@ import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, shallow
 import DescriptionTreeNode from './DescriptionTreeNode.vue'
 import { filterDescriptionTree } from './descriptionTree'
 import type { DescriptionTreeItem } from './descriptionTree'
-import { canCreateDabDescription, canCreateSchemaDescription, isDabSchemaUri } from './dabSchema'
+import { canCreateDabDescription, canCreateSchemaDescription, isDabSchemaUri, shouldLoadDabSchema } from './dabSchema'
 import { createSchemaTools, dabEditorSchema } from './configSchema'
 import type { EditorSchema } from './configSchema'
 import { loadDabSchema } from './loadDabSchema'
@@ -36,6 +36,7 @@ const schemaLoading = ref(false)
 const schemaReload = ref(0)
 const schemaTools = computed(() => createSchemaTools(activeSchema.value ?? true))
 const schemaReference = computed(() => isRecord(data.value) ? data.value.$schema : undefined)
+const schemaRequested = computed(() => shouldLoadDabSchema(schemaReference.value, useDabSchema.value))
 const editorMode = ref<'descriptions' | 'configuration'>('descriptions')
 type ThemeMode = 'dark' | 'light'
 const theme = ref<ThemeMode>('dark')
@@ -152,12 +153,12 @@ function showNotice(message: string, duration = 2800) {
 restoreWorkspace()
 document.documentElement.dataset.theme = theme.value
 
-watch([hasLoaded, schemaReference, schemaReload], async ([loaded, reference], _previous, onCleanup) => {
+watch([hasLoaded, schemaReference, schemaReload, schemaRequested], async ([loaded, reference, , requested], _previous, onCleanup) => {
   activeSchema.value = null
   schemaError.value = ''
   schemaLabel.value = ''
   schemaLoading.value = false
-  if (!loaded) return
+  if (!loaded || !requested) return
   if (reference === undefined) {
     activeSchema.value = dabEditorSchema
     schemaLabel.value = '2.1.7 (local profile)'
@@ -557,7 +558,7 @@ async function resetFile() {
           </div>
           <span class="tree-total">{{ descriptions.length }}</span>
         </div>
-        <button class="schema-toggle" type="button" :disabled="!activeSchema" :aria-pressed="useDabSchema" title="Allow descriptions supported by the active DAB schema profile to be created." @click="useDabSchema = !useDabSchema">
+        <button class="schema-toggle" type="button" :disabled="schemaLoading" :aria-pressed="useDabSchema" title="Allow descriptions supported by the active DAB schema profile to be created." @click="useDabSchema = !useDabSchema">
           DAB schema {{ schemaLabel }}: {{ useDabSchema ? 'enabled' : 'disabled' }}
         </button>
         <input v-model="treeSearch" class="tree-search" type="search" aria-label="Search fields" placeholder="Search fields or paths" />

@@ -52,3 +52,7 @@ export function isDabSchemaUri(value: unknown): boolean {
   return typeof value === 'string'
     && /^https:\/\/(?:github\.com|raw\.githubusercontent\.com)\/Azure\/data-api-builder\/.*\/dab\.draft\.schema\.json(?:[?#].*)?$/i.test(value)
 }
+
+export function shouldLoadDabSchema(reference: unknown, requested: boolean): boolean {
+  return reference === undefined || requested || isDabSchemaUri(reference)
+}

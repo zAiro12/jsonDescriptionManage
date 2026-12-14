@@ -23,6 +23,10 @@
 - **Download manuale VSIX:** [Scarica l'ultima versione](https://github.com/zAiro12/jsonDescriptionManage/releases/latest/download/json-description-manager.vsix)
 - **Codice sorgente:** [GitHub](https://github.com/zAiro12/jsonDescriptionManage)
 
+### Versione 0.4.0
+
+- I file JSON con uno schema non DAB si aprono senza errori DAB non pertinenti; gli errori restano visibili quando si attivano le funzionalità DAB.
+
 ### Versione 0.3.0
 
 - Caricamento dinamico della versione DAB indicata da `$schema`, con gestione esplicita degli errori.
@@ -43,7 +47,7 @@ Il workflow **Package VS Code Extension** crea il VSIX e pubblica o aggiorna la 
 Prima di un nuovo rilascio, aggiornare la versione con npm e pubblicare il commit:
 
 ```bash
-npm version 0.3.0 --no-git-tag-version --ignore-scripts
+npm version 0.4.0 --no-git-tag-version --ignore-scripts
 npm test
 npm run build:all
 # Creare il commit delle modifiche, quindi:
@@ -113,7 +117,7 @@ I nomi delle colonne devono essere inseriti o importati: l'app non si collega al
 
 Il comando **DAB schema** nel pannello di navigazione abilita la creazione delle descrizioni previste dal profilo attivo. Si attiva automaticamente se il documento contiene un `$schema` DAB riconoscibile; per configurazioni senza riferimento allo schema, attivalo manualmente.
 
-Per un URL ufficiale di release DAB, l'app scarica lo schema sorgente dal tag corrispondente su `raw.githubusercontent.com` (l'asset di release non è accessibile dai browser tramite CORS). Per `releases/latest/download` consulta anche l'API pubblica GitHub per individuare il tag. Sono supportati riferimenti ufficiali versionati e allo schema `main`; URL diversi o schemi non disponibili producono un errore, con un pulsante per riprovare, senza usare silenziosamente un'altra versione. Senza `$schema` viene usato il profilo locale 2.1.7. Il JSON e i valori di configurazione non vengono inviati.
+Per un URL ufficiale di release DAB, l'app scarica lo schema sorgente dal tag corrispondente su `raw.githubusercontent.com` (l'asset di release non è accessibile dai browser tramite CORS). Per `releases/latest/download` consulta anche l'API pubblica GitHub per individuare il tag. Sono supportati riferimenti ufficiali versionati e allo schema `main`; URL diversi o schemi non disponibili producono un errore quando si attivano le funzionalità DAB, con un pulsante per riprovare, senza usare silenziosamente un'altra versione. I riferimenti non DAB non impediscono di modificare normalmente le descrizioni del JSON. Senza `$schema` viene usato il profilo locale 2.1.7. Il JSON e i valori di configurazione non vengono inviati.
 
 La gerarchia mostra **Aggiungi description** solo negli oggetti già presenti supportati dal profilo dell'editor:
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { canCreateDabDescription, isDabSchemaUri } from '../dabSchema.ts'
+import { canCreateDabDescription, isDabSchemaUri, shouldLoadDabSchema } from '../dabSchema.ts'
 import type { JsonPath } from '../dabSchema.ts'
 
 test('allows missing descriptions only at supported editor profile locations', () => {
@@ -52,4 +52,14 @@ test('recognizes DAB schema references without enabling DAB mode for JSON schema
   for (const value of [undefined, null, {}, 'http://json-schema.org/draft-07/schema', 'https://example.com/dab.draft.schema.json']) {
     assert.equal(isDabSchemaUri(value), false)
   }
+})
+
+test('only requests unrelated schemas when DAB features are explicitly enabled', () => {
+  const jsonSchema = 'http://json-schema.org/draft-07/schema'
+  assert.equal(shouldLoadDabSchema(jsonSchema, false), false)
+  assert.equal(shouldLoadDabSchema(jsonSchema, true), true)
+  assert.equal(shouldLoadDabSchema(null, false), false)
+  assert.equal(shouldLoadDabSchema(null, true), true)
+  assert.equal(shouldLoadDabSchema(undefined, false), true)
+  assert.equal(shouldLoadDabSchema('https://github.com/Azure/data-api-builder/releases/download/v2.1.7/dab.draft.schema.json', false), true)
 })
