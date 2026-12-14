@@ -37,9 +37,9 @@ function addFields() {
     const fields = parseFieldNames(fieldNames.value).map((name) => ({ name }))
     emit('update:modelValue', mergeEntityFields(props.modelValue, selectedEntity.value, fields))
     fieldNames.value = ''
-    notice.value = 'Campi aggiunti. I campi e i metadati già presenti sono stati conservati.'
+    notice.value = 'Fields added. Existing fields and metadata have been preserved.'
   } catch (err) {
-    error.value = err instanceof Error ? err.message : 'Impossibile aggiungere i campi.'
+    error.value = err instanceof Error ? err.message : 'Unable to add fields.'
   }
 }
 
@@ -54,13 +54,13 @@ async function importFields(event: Event) {
   try {
     const parsed: unknown = JSON.parse(await file.text())
     if (props.modelValue !== original)
-      throw new Error('Il documento è cambiato durante la lettura. Ripeti l’importazione.')
+      throw new Error('The document changed while it was being read. Try importing again.')
     const fields = extractFields(parsed as JsonValue, target)
     emit('update:modelValue', mergeEntityFields(original, target, fields))
     notice.value =
-      'Campi importati per nome. I metadati esistenti sono stati conservati; quelli mancanti sono stati aggiunti.'
+      'Fields imported by name. Existing metadata was preserved, and missing metadata was added.'
   } catch (err) {
-    error.value = err instanceof Error ? err.message : 'Impossibile importare i campi.'
+    error.value = err instanceof Error ? err.message : 'Unable to import fields.'
   } finally {
     input.value = ''
   }
@@ -68,55 +68,56 @@ async function importFields(event: Event) {
 </script>
 
 <template>
-  <section class="config-editor" aria-label="Editor configurazione DAB">
+  <section class="config-editor" aria-label="DAB configuration editor">
     <div class="config-editor-intro">
-      <h2>Configurazione DAB</h2>
+      <h2>DAB Configuration</h2>
       <p>
-        Modifica proprietà, valori, entità e array. I nuovi parametri sono definiti direttamente
-        nell’entità, come nel formato di esempio.
+        Edit properties, values, entities, and arrays. New parameters are defined directly on the
+        entity, as shown in the example format.
       </p>
       <p>
-        Il profilo deriva da DAB 2.1.7; non è una validazione completa dello schema ufficiale.
-        Nessuna connessione al database viene eseguita.
+        The editor profile is based on DAB 2.1.7; it does not fully validate against the official
+        schema. No database connection is made.
       </p>
     </div>
     <details class="config-field-tools">
-      <summary>Aggiungi o importa campi di un’entità</summary>
+      <summary>Add or import entity fields</summary>
       <template v-if="entities.length">
         <label
-          >Entità di destinazione
-          <select v-model="selectedEntity" aria-label="Entità di destinazione">
+          >Target entity
+          <select v-model="selectedEntity" aria-label="Target entity">
             <option v-for="name in entities" :key="name" :value="name">{{ name }}</option>
           </select>
         </label>
         <label
-          >Nomi dei campi
+          >Field names
           <textarea
             v-model="fieldNames"
-            aria-label="Nomi dei campi"
+            aria-label="Field names"
             rows="3"
-            placeholder="Un nome per riga, oppure separato da virgole o punto e virgola"
+            placeholder="One name per line, or separated by commas or semicolons"
           ></textarea>
         </label>
         <div class="config-add-row">
-          <button type="button" @click="addFields">Aggiungi campi</button>
+          <button type="button" @click="addFields">Add fields</button>
           <label class="config-file-button"
-            >Importa campi JSON
+            >Import fields from JSON
             <input
               type="file"
               accept=".json,application/json"
-              aria-label="Importa campi JSON"
+              aria-label="Import fields from JSON"
               @change="importFields"
             />
           </label>
         </div>
         <p>
-          Puoi importare un array di campi, un oggetto con fields o una configurazione DAB con la
-          stessa entità. I nomi e i metadati esistenti non vengono sovrascritti. Le key-fields
-          esistenti inizializzano primary-key per i nuovi campi, senza essere eliminate.
+          Import an array of fields, an object containing <code>fields</code>, or a DAB configuration
+          with the same entity. Existing field names and metadata are not overwritten. Existing
+          <code>key-fields</code> values initialize <code>primary-key</code> for new fields and are
+          not removed.
         </p>
       </template>
-      <p v-else>Aggiungi prima un’entità nell’oggetto entities della configurazione.</p>
+      <p v-else>Add an entity to the configuration’s <code>entities</code> object first.</p>
     </details>
     <p v-if="error" class="config-feedback config-feedback-error" role="alert">{{ error }}</p>
     <p v-if="notice" class="config-feedback" role="status">{{ notice }}</p>

@@ -58,13 +58,13 @@ watch(expanded, (value) => {
       v-else-if="node.kind === 'missing-description'"
       type="button"
       class="tree-description tree-add-description"
-      :aria-label="`Aggiungi description in ${node.path}`"
+      :aria-label="`Add description at ${node.path}`"
       :title="node.path"
       @click="$emit('create', node.id)"
     >
       <span class="tree-leaf-icon" aria-hidden="true">+</span>
       <span class="tree-leaf-copy">
-        <strong>Aggiungi description</strong>
+        <strong>Add description</strong>
         <small>{{ node.path }}</small>
       </span>
     </button>

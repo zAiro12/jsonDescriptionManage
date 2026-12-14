@@ -89,7 +89,7 @@ function perform(action: () => void) {
     localError.value = ''
     emit('error', '')
   } catch (error) {
-    localError.value = error instanceof Error ? error.message : 'Modifica non applicata.'
+    localError.value = error instanceof Error ? error.message : 'Edit was not applied.'
     emit('error', `${pathLabel.value}: ${localError.value}`)
   }
 }
@@ -101,11 +101,11 @@ function updateProperty(key: string, value: JsonValue) {
 
 function addProperty(name: string) {
   perform(() => {
-    if (!isJsonObject(props.modelValue)) throw new Error('Il contenitore non è un oggetto.')
-    if (!name.trim()) throw new Error('Inserisci un nome proprietà.')
-    if (Object.hasOwn(props.modelValue, name)) throw new Error('La proprietà esiste già.')
+    if (!isJsonObject(props.modelValue)) throw new Error('The container is not an object.')
+    if (!name.trim()) throw new Error('Enter a property name.')
+    if (Object.hasOwn(props.modelValue, name)) throw new Error('The property already exists.')
     const child = propertySchema(effective.value, name)
-    if (child === false) throw new Error('Il nome non è previsto dal profilo schema.')
+    if (child === false) throw new Error('This name is not allowed by the schema profile.')
     updateProperty(name, createSchemaValue(child))
     customName.value = ''
   })
@@ -120,12 +120,12 @@ function removeProperty(key: string) {
 
 function renameProperty(oldName: string, newName: string) {
   perform(() => {
-    if (!isJsonObject(props.modelValue)) throw new Error('Il contenitore non è un oggetto.')
-    if (!newName.trim()) throw new Error('Inserisci un nome proprietà.')
+    if (!isJsonObject(props.modelValue)) throw new Error('The container is not an object.')
+    if (!newName.trim()) throw new Error('Enter a property name.')
     if (oldName === newName) return
-    if (Object.hasOwn(props.modelValue, newName)) throw new Error('Il nome è già utilizzato.')
+    if (Object.hasOwn(props.modelValue, newName)) throw new Error('This name is already in use.')
     if (propertySchema(effective.value, newName) === false)
-      throw new Error('Il nome non è previsto dal profilo schema.')
+      throw new Error('This name is not allowed by the schema profile.')
     emit(
       'update:modelValue',
       Object.fromEntries(
@@ -161,7 +161,7 @@ function changeType(event: Event) {
   input.value = currentType.value
   if (type === currentType.value) return
   if (
-    !window.confirm(`Cambiare il tipo di ${pathLabel.value}? Il valore attuale verrà sostituito.`)
+    !window.confirm(`Change the type of ${pathLabel.value}? The current value will be replaced.`)
   )
     return
   perform(() => emit('update:modelValue', createSchemaValue(props.schema, type)))
@@ -180,7 +180,7 @@ function changePrimitive(event: Event) {
         !input.checkValidity() ||
         (currentType.value === 'integer' && !Number.isInteger(value))
       ) {
-        throw new Error('Numero non valido: la modifica non è stata applicata.')
+        throw new Error('Invalid number: the change was not applied.')
       }
       emit('update:modelValue', value)
     } else {
@@ -193,14 +193,14 @@ function changeChoice(event: Event) {
   perform(() => {
     const index = Number((event.target as HTMLSelectElement).value)
     const value = choices.value?.[index]
-    if (value === undefined) throw new Error('Seleziona un valore previsto dall’elenco.')
+    if (value === undefined) throw new Error('Select a value from the list.')
     emit('update:modelValue', structuredClone(value))
   })
 }
 
 function appendItem() {
   perform(() => {
-    if (!Array.isArray(props.modelValue)) throw new Error('Il valore non è un array.')
+    if (!Array.isArray(props.modelValue)) throw new Error('The value is not an array.')
     emit('update:modelValue', [
       ...props.modelValue,
       createSchemaValue(effective.value.items ?? true),
@@ -209,7 +209,7 @@ function appendItem() {
 }
 
 function requestRemoval() {
-  if (window.confirm(`Eliminare ${pathLabel.value} e il suo contenuto?`)) emit('remove')
+  if (window.confirm(`Delete ${pathLabel.value} and its contents?`)) emit('remove')
 }
 </script>
 
@@ -228,37 +228,37 @@ function requestRemoval() {
         @change="changeType"
       >
         <option v-if="!allowedTypes.includes(currentType)" :value="currentType">
-          {{ currentType }} (attuale)
+          {{ currentType }} (current)
         </option>
         <option v-for="type in allowedTypes" :key="type" :value="type">{{ type }}</option>
       </select>
       <button
         v-if="renameable"
         type="button"
-        :aria-label="`Rinomina ${pathLabel}`"
+        :aria-label="`Rename ${pathLabel}`"
         @click="toggleRename"
       >
-        Rinomina
+        Rename
       </button>
       <button
         v-if="removable"
         type="button"
-        :aria-label="`Elimina ${pathLabel}`"
+        :aria-label="`Delete ${pathLabel}`"
         @click="requestRemoval"
       >
-        Elimina
+        Delete
       </button>
     </div>
     <form v-if="renaming" class="config-add-row" @submit.prevent="submitRename">
       <input v-model="renamedLabel" :aria-label="`Nuovo nome ${pathLabel}`" />
-      <button type="submit">Conferma nome</button>
+      <button type="submit">Confirm name</button>
     </form>
     <details v-if="container" :open="path.length < 2">
       <summary>
         {{
           Array.isArray(modelValue)
-            ? modelValue.length + ' elementi'
-            : Object.keys(modelValue ?? {}).length + ' proprietà'
+            ? modelValue.length + ' items'
+            : Object.keys(modelValue ?? {}).length + ' properties'
         }}
       </summary>
       <div v-if="Array.isArray(modelValue)" class="config-children">
@@ -267,18 +267,18 @@ function requestRemoval() {
             <button
               type="button"
               :disabled="index === 0"
-              :aria-label="`Sposta su ${pathLabel}[${index}]`"
+              :aria-label="`Move up ${pathLabel}[${index}]`"
               @click="moveItem(index, -1)"
             >
-              Su
+              Up
             </button>
             <button
               type="button"
               :disabled="index === modelValue.length - 1"
-              :aria-label="`Sposta giù ${pathLabel}[${index}]`"
+              :aria-label="`Move down ${pathLabel}[${index}]`"
               @click="moveItem(index, 1)"
             >
-              Giù
+              Down
             </button>
           </div>
           <JsonConfigNode
@@ -301,8 +301,8 @@ function requestRemoval() {
             @error="emit('error', $event)"
           />
         </div>
-        <button type="button" :aria-label="`Aggiungi elemento ${pathLabel}`" @click="appendItem">
-          + Aggiungi elemento
+        <button type="button" :aria-label="`Add item to ${pathLabel}`" @click="appendItem">
+          + Add item
         </button>
       </div>
       <div v-else-if="isJsonObject(modelValue)" class="config-children">
@@ -325,18 +325,18 @@ function requestRemoval() {
           class="config-add-row"
           @submit.prevent="addProperty(propertyToAdd)"
         >
-          <select v-model="propertyToAdd" :aria-label="`Proprietà da aggiungere in ${pathLabel}`">
+          <select v-model="propertyToAdd" :aria-label="`Property to add in ${pathLabel}`">
             <option v-for="[key] in availableProperties" :key="key" :value="key">{{ key }}</option>
           </select>
-          <button type="submit">+ Aggiungi proprietà</button>
+          <button type="submit">+ Add property</button>
         </form>
         <form v-if="allowsCustom" class="config-add-row" @submit.prevent="addProperty(customName)">
           <input
             v-model="customName"
-            :aria-label="`Nome nuova proprietà in ${pathLabel}`"
-            placeholder="Nome della nuova proprietà"
+            :aria-label="`New property name in ${pathLabel}`"
+            placeholder="New property name"
           />
-          <button type="submit">+ Aggiungi</button>
+          <button type="submit">+ Add</button>
         </form>
       </div>
     </details>
@@ -346,7 +346,7 @@ function requestRemoval() {
       :value="choiceIndex"
       @change="changeChoice"
     >
-      <option v-if="choiceIndex < 0" value="-1" disabled>{{ modelValue }} (attuale)</option>
+      <option v-if="choiceIndex < 0" value="-1" disabled>{{ modelValue }} (current)</option>
       <option v-for="(choice, index) in choices" :key="index" :value="index">
         {{ choice === null ? 'null' : String(choice) }}
       </option>
@@ -354,11 +354,11 @@ function requestRemoval() {
     <label v-else-if="typeof modelValue === 'boolean'" class="config-boolean">
       <input
         type="checkbox"
-        :aria-label="`Valore ${pathLabel}`"
+        :aria-label="`Value of ${pathLabel}`"
         :checked="modelValue"
         @change="changePrimitive"
       />
-      {{ modelValue ? 'Attivo' : 'Disattivo' }}
+      {{ modelValue ? 'Enabled' : 'Disabled' }}
     </label>
     <input
       v-else-if="typeof modelValue === 'number'"
@@ -366,7 +366,7 @@ function requestRemoval() {
       :step="currentType === 'integer' ? 1 : 'any'"
       :min="effective.minimum"
       :max="effective.maximum"
-      :aria-label="`Valore ${pathLabel}`"
+      :aria-label="`Value of ${pathLabel}`"
       :value="modelValue"
       @change="changePrimitive"
     />
@@ -374,7 +374,7 @@ function requestRemoval() {
       v-else-if="
         typeof modelValue === 'string' && (label === 'description' || modelValue.includes('\n'))
       "
-      :aria-label="`Valore ${pathLabel}`"
+      :aria-label="`Value of ${pathLabel}`"
       :value="modelValue"
       rows="4"
       @change="changePrimitive"
@@ -382,7 +382,7 @@ function requestRemoval() {
     <input
       v-else-if="typeof modelValue === 'string'"
       type="text"
-      :aria-label="`Valore ${pathLabel}`"
+      :aria-label="`Value of ${pathLabel}`"
       :value="modelValue"
       @change="changePrimitive"
     />

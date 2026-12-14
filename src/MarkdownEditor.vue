@@ -31,7 +31,7 @@ function handleEditorChange(value: string) {
   emit('update:modelValue', value)
 }
 
-function applyWrap(before: string, after = before, placeholder = 'testo') {
+function applyWrap(before: string, after = before, placeholder = 'text') {
   const view = editorView.value
   if (!view) return
   const range = view.state.selection.main
@@ -77,40 +77,40 @@ function insertHorizontalRule() {
 
 function insertCodeBlock() {
   const fence = String.fromCharCode(96, 96, 96)
-  applyWrap(fence + '\n', '\n' + fence, 'codice')
+  applyWrap(fence + '\n', '\n' + fence, 'code')
 }
 
 function insertLink() {
-  applyWrap('[', '](https://)', 'testo del link')
+  applyWrap('[', '](https://)', 'link text')
 }
 </script>
 
 <template>
   <div class="editor-surface">
-    <div class="word-toolbar" role="toolbar" aria-label="Formattazione Markdown">
+    <div class="word-toolbar" role="toolbar" aria-label="Markdown formatting">
       <div class="toolbar-group">
-        <button type="button" title="Titolo 1" @mousedown.prevent @click="applyLinePrefix('# ', 'heading')">H1</button>
-        <button type="button" title="Titolo 2" @mousedown.prevent @click="applyLinePrefix('## ', 'heading')">H2</button>
-        <button type="button" title="Titolo 3" @mousedown.prevent @click="applyLinePrefix('### ', 'heading')">H3</button>
+        <button type="button" title="Heading 1" @mousedown.prevent @click="applyLinePrefix('# ', 'heading')">H1</button>
+        <button type="button" title="Heading 2" @mousedown.prevent @click="applyLinePrefix('## ', 'heading')">H2</button>
+        <button type="button" title="Heading 3" @mousedown.prevent @click="applyLinePrefix('### ', 'heading')">H3</button>
       </div>
       <span class="toolbar-divider"></span>
       <div class="toolbar-group">
-        <button type="button" title="Grassetto" @mousedown.prevent @click="applyWrap('**')"><strong>B</strong></button>
-        <button type="button" title="Corsivo" @mousedown.prevent @click="applyWrap('*')"><em>I</em></button>
-        <button type="button" title="Barrato" @mousedown.prevent @click="applyWrap('~~')"><s>S</s></button>
-        <button type="button" title="Codice in linea" @mousedown.prevent @click="applyWrap('`')"><span class="mono-icon">&lt;/&gt;</span></button>
+        <button type="button" title="Bold" @mousedown.prevent @click="applyWrap('**')"><strong>B</strong></button>
+        <button type="button" title="Italic" @mousedown.prevent @click="applyWrap('*')"><em>I</em></button>
+        <button type="button" title="Strikethrough" @mousedown.prevent @click="applyWrap('~~')"><s>S</s></button>
+        <button type="button" title="Inline code" @mousedown.prevent @click="applyWrap('`')"><span class="mono-icon">&lt;/&gt;</span></button>
       </div>
       <span class="toolbar-divider"></span>
       <div class="toolbar-group">
-        <button type="button" title="Elenco puntato" @mousedown.prevent @click="applyLinePrefix('- ', 'bullet')">• Lista</button>
-        <button type="button" title="Elenco numerato" @mousedown.prevent @click="applyLinePrefix('1. ', 'number')">1. Lista</button>
-        <button type="button" title="Citazione" @mousedown.prevent @click="applyLinePrefix('> ', 'quote')">❝</button>
+        <button type="button" title="Bulleted list" @mousedown.prevent @click="applyLinePrefix('- ', 'bullet')">• List</button>
+        <button type="button" title="Numbered list" @mousedown.prevent @click="applyLinePrefix('1. ', 'number')">1. List</button>
+        <button type="button" title="Quote" @mousedown.prevent @click="applyLinePrefix('> ', 'quote')">❝</button>
       </div>
       <span class="toolbar-divider"></span>
       <div class="toolbar-group">
-        <button type="button" title="Inserisci link" @mousedown.prevent @click="insertLink">↗ Link</button>
-        <button type="button" title="Blocco codice" @mousedown.prevent @click="insertCodeBlock">{ }</button>
-        <button type="button" title="Linea orizzontale" @mousedown.prevent @click="insertHorizontalRule">―</button>
+        <button type="button" title="Insert link" @mousedown.prevent @click="insertLink">↗ Link</button>
+        <button type="button" title="Code block" @mousedown.prevent @click="insertCodeBlock">{ }</button>
+        <button type="button" title="Horizontal rule" @mousedown.prevent @click="insertHorizontalRule">―</button>
       </div>
       <div class="toolbar-spacer"></div>
     </div>
@@ -124,12 +124,16 @@ function insertLink() {
     />
 
     <div class="editor-status">
-      <span>MARKDOWN · MODIFICA DIRETTA</span>
-      <span>{{ modelValue.length }} caratteri · {{ modelValue.split('\n').length }} righe</span>
+      <span>MARKDOWN · LIVE EDITING</span>
+      <span>
+        {{ modelValue.length }} {{ modelValue.length === 1 ? 'character' : 'characters' }} ·
+        {{ modelValue.split('\n').length }}
+        {{ modelValue.split('\n').length === 1 ? 'line' : 'lines' }}
+      </span>
     </div>
     <details class="source-preview">
-      <summary>Visualizza il valore Markdown sorgente</summary>
-      <pre>{{ modelValue || 'La descrizione è vuota.' }}</pre>
+      <summary>View raw Markdown</summary>
+      <pre>{{ modelValue || 'The description is empty.' }}</pre>
     </details>
   </div>
 </template>

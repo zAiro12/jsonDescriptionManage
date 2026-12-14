@@ -19,7 +19,7 @@ type DescriptionEntry = {
 
 const data = shallowRef<JsonValue>(null)
 const hasLoaded = ref(false)
-const fileName = ref('Nessun file selezionato')
+const fileName = ref('No file selected')
 const error = ref('')
 const notice = ref('')
 const activeId = ref('')
@@ -70,7 +70,7 @@ async function handleHostMessage(event: MessageEvent) {
     error.value = ''
   } catch (err) {
     applyingHostDocument = false
-    error.value = err instanceof Error ? err.message : 'Il documento JSON non è valido.'
+    error.value = err instanceof Error ? err.message : 'The JSON document is invalid.'
   }
 }
 
@@ -89,7 +89,9 @@ function restoreWorkspace() {
       hasLoaded.value = saved.hasLoaded
       data.value = saved.hasLoaded ? (saved.data as JsonValue ?? null) : null
     }
-    if (typeof saved.fileName === 'string') fileName.value = saved.fileName
+    if (typeof saved.fileName === 'string') {
+      fileName.value = saved.fileName === 'Nessun file selezionato' ? 'No file selected' : saved.fileName
+    }
     if (typeof saved.activeId === 'string') activeId.value = saved.activeId
     useDabSchema.value = typeof saved.useDabSchema === 'boolean'
       ? saved.useDabSchema
@@ -272,7 +274,7 @@ function buildDescriptionTree(root: JsonValue): { nodes: DescriptionTreeItem[]; 
         update: (next) => setAtPath(root, childPath, next),
       }
       entries.push(entry)
-      children.push({ id: entry.id, label: 'Aggiungi description', kind: 'missing-description', path: entry.path })
+      children.push({ id: entry.id, label: 'Add description', kind: 'missing-description', path: entry.path })
     }
 
     return children.length
@@ -296,7 +298,7 @@ const selectedIndex = computed(() => selected.value ? descriptions.value.findInd
 function createDescription(id: string) {
   const entry = missingDescriptions.value.find((item) => item.id === id)
   if (!entry) {
-    error.value = 'La descrizione non può più essere aggiunta in questa posizione.'
+    error.value = 'A description can no longer be added at this location.'
     return
   }
   entry.update('')
@@ -318,16 +320,16 @@ async function importFile(file: File) {
   error.value = ''
   notice.value = ''
   try {
-    if (!/\.json$/i.test(file.name)) throw new Error('Seleziona un file con estensione .json.')
+    if (!/\.json$/i.test(file.name)) throw new Error('Select a file with the .json extension.')
     const parsed: unknown = JSON.parse(await file.text())
     data.value = parsed as JsonValue
     useDabSchema.value = isRecord(data.value) && isDabSchemaUri(data.value.$schema)
     hasLoaded.value = true
     fileName.value = file.name
     activeId.value = ''
-    showNotice(`File caricato: ${file.name}`)
+    showNotice(`File loaded: ${file.name}`)
   } catch (err) {
-    error.value = err instanceof Error ? err.message : 'Impossibile leggere il file.'
+    error.value = err instanceof Error ? err.message : 'Unable to read the file.'
   }
 }
 
@@ -356,7 +358,7 @@ async function handleFileDrop(event: DragEvent) {
   isDraggingFile.value = false
   const files = event.dataTransfer?.files
   if (!files || files.length !== 1) {
-    error.value = 'Trascina un solo file JSON alla volta.'
+    error.value = 'Drop one JSON file at a time.'
     return
   }
   const file = files[0]
@@ -366,7 +368,7 @@ async function handleFileDrop(event: DragEvent) {
 function validateAndDownload() {
   if (isVsCode) {
     sendDocumentToHost()
-    showNotice('JSON valido: usa Salva di VS Code per salvare il file.')
+    showNotice('Valid JSON: use VS Code’s Save command to save the file.')
     return
   }
   error.value = ''
@@ -375,7 +377,7 @@ function validateAndDownload() {
 
   try {
     const serialized = JSON.stringify(data.value, null, 2)
-    if (typeof serialized !== 'string') throw new Error('Il contenuto non può essere serializzato.')
+    if (typeof serialized !== 'string') throw new Error('The content cannot be serialized.')
     JSON.parse(serialized)
     const blob = new Blob([serialized + '\n'], { type: 'application/json;charset=utf-8' })
     const url = URL.createObjectURL(blob)
@@ -386,9 +388,9 @@ function validateAndDownload() {
     anchor.click()
     anchor.remove()
     window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-    showNotice('JSON valido: download avviato.')
+    showNotice('Valid JSON: download started.')
   } catch (err) {
-    error.value = err instanceof Error ? `Validazione non superata: ${err.message}` : 'Errore durante la validazione.'
+    error.value = err instanceof Error ? `Validation failed: ${err.message}` : 'An error occurred during validation.'
   }
 }
 
@@ -397,7 +399,7 @@ async function resetFile() {
   if (noticeTimer !== undefined) window.clearTimeout(noticeTimer)
   data.value = null
   hasLoaded.value = false
-  fileName.value = 'Nessun file selezionato'
+  fileName.value = 'No file selected'
   activeId.value = ''
   useDabSchema.value = false
   editorMode.value = 'descriptions'
@@ -407,7 +409,7 @@ async function resetFile() {
   if (saveTimer !== undefined) window.clearTimeout(saveTimer)
   persistWorkspace()
   if (localSaveStatus.value === 'error') {
-    error.value = 'Impossibile cancellare il file dalla memoria locale. Il browser potrebbe ripristinarlo al prossimo accesso.'
+    error.value = 'Unable to clear the file from local storage. Your browser may restore it the next time you visit.'
   }
 }
 </script>
@@ -423,12 +425,12 @@ async function resetFile() {
         </div>
       </div>
       <div class="topbar-meta">
-        <a v-if="!isVsCode" class="extension-download" href="https://github.com/zAiro12/jsonDescriptionManage/releases/latest/download/json-description-manager.vsix" title="Scarica l'estensione per Visual Studio Code">
-          <span aria-hidden="true">↓</span> Estensione VS Code
+        <a v-if="!isVsCode" class="extension-download" href="https://github.com/zAiro12/jsonDescriptionManage/releases/latest/download/json-description-manager.vsix" title="Download the Visual Studio Code extension">
+          <span aria-hidden="true">↓</span> VS Code Extension
         </a>
         <span v-if="!isVsCode" class="storage-status" :class="{ 'storage-error': localSaveStatus === 'error' }">
           <span class="storage-dot"></span>
-          {{ localSaveStatus === 'error' ? 'Memoria locale non disponibile' : localSaveStatus === 'saving' ? 'Salvataggio...' : 'Salvato in locale' }}
+          {{ localSaveStatus === 'error' ? 'Local storage unavailable' : localSaveStatus === 'saving' ? 'Saving...' : 'Saved locally' }}
         </span>
         <span class="topbar-note">{{ isVsCode ? 'VS CODE EDITOR' : 'LOCAL TOOL' }}</span>
       </div>
@@ -446,27 +448,27 @@ async function resetFile() {
           <strong :title="fileName">{{ fileName }}</strong>
         </div>
         <label v-if="!isVsCode" class="button button-secondary">
-          Importa JSON
+          Import JSON
           <input type="file" accept=".json,application/json" @change="loadFile" />
         </label>
-        <button v-if="!isVsCode && hasLoaded" class="button button-secondary" type="button" title="Cancella il file dalla memoria locale e torna alla schermata iniziale. Il file originale sul disco non viene eliminato." @click="resetFile">
-          Rimuovi file
+        <button v-if="!isVsCode && hasLoaded" class="button button-secondary" type="button" title="Clear the file from local storage and return to the start screen. The original file on disk will not be deleted." @click="resetFile">
+          Remove file
         </button>
         <button class="button button-theme" type="button" :aria-pressed="theme === 'dark'" @click="toggleTheme">
-          {{ theme === 'dark' ? 'Tema chiaro' : 'Tema scuro' }}
+          {{ theme === 'dark' ? 'Light theme' : 'Dark theme' }}
         </button>
         <button v-if="!isVsCode" class="button button-primary" :disabled="!hasLoaded" @click="validateAndDownload">
-          <span aria-hidden="true">↓</span> Valida e scarica
+          <span aria-hidden="true">↓</span> Validate and download
         </button>
       </div>
     </section>
 
-    <div v-if="error" class="message message-error"><strong>Errore di lettura</strong> {{ error }}</div>
+    <div v-if="error" class="message message-error"><strong>Error</strong> {{ error }}</div>
     <div v-if="notice" class="message message-success"><strong>✓</strong> {{ notice }}</div>
 
-    <nav v-if="hasLoaded" class="workspace-tabs" aria-label="Modalità editor">
-      <button type="button" class="button button-secondary" :aria-pressed="editorMode === 'descriptions'" @click="editorMode = 'descriptions'">Descrizioni</button>
-      <button type="button" class="button button-secondary" :aria-pressed="editorMode === 'configuration'" @click="editorMode = 'configuration'; useDabSchema = true">Configurazione DAB</button>
+    <nav v-if="hasLoaded" class="workspace-tabs" aria-label="Editor mode">
+      <button type="button" class="button button-secondary" :aria-pressed="editorMode === 'descriptions'" @click="editorMode = 'descriptions'">Descriptions</button>
+      <button type="button" class="button button-secondary" :aria-pressed="editorMode === 'configuration'" @click="editorMode = 'configuration'; useDabSchema = true">DAB Configuration</button>
     </nav>
 
     <section
@@ -479,28 +481,28 @@ async function resetFile() {
       @drop="handleFileDrop"
     >
       <div class="empty-symbol">{ }</div>
-      <span class="eyebrow">PRONTO PER INIZIARE</span>
-      <h2>Carica un file JSON</h2>
-      <p>Il contenuto viene elaborato interamente nel browser. Individuerò automaticamente tutti i campi <code>description</code> testuali, anche negli oggetti e negli array annidati.</p>
-      <p v-if="!isVsCode" class="drop-hint">{{ isDraggingFile ? 'Rilascia qui il file JSON' : 'Trascina qui un file JSON oppure selezionalo dal computer.' }}</p>
-      <label v-if="!isVsCode" class="button button-primary empty-upload">Seleziona file JSON<input type="file" accept=".json,application/json" @change="loadFile" /></label>
-      <span class="privacy-note">{{ isVsCode ? 'Apri un file JSON con JSON Description Manager.' : 'Il file non viene caricato su alcun server.' }}</span>
+      <span class="eyebrow">READY TO GET STARTED</span>
+      <h2>Load a JSON file</h2>
+      <p>Your content is processed entirely in the browser. The app automatically finds all text-valued <code>description</code> fields, including those nested in objects and arrays.</p>
+      <p v-if="!isVsCode" class="drop-hint">{{ isDraggingFile ? 'Drop the JSON file here' : 'Drop a JSON file here or choose one from your computer.' }}</p>
+      <label v-if="!isVsCode" class="button button-primary empty-upload">Choose JSON file<input type="file" accept=".json,application/json" @change="loadFile" /></label>
+      <span class="privacy-note">{{ isVsCode ? 'Open a JSON file with JSON Description Manager.' : 'Your file is not uploaded to any server.' }}</span>
     </section>
 
     <section v-else-if="editorMode === 'descriptions'" class="workspace-grid" :style="{ '--sidebar-width': sidebarWidth + 'px' }">
       <aside class="tree-panel">
         <div class="tree-panel-heading">
           <div>
-            <span class="eyebrow">NAVIGAZIONE</span>
-            <h2>Struttura JSON</h2>
+            <span class="eyebrow">NAVIGATION</span>
+            <h2>JSON structure</h2>
           </div>
           <span class="tree-total">{{ descriptions.length }}</span>
         </div>
-        <button class="schema-toggle" type="button" :aria-pressed="useDabSchema" title="Consenti la creazione delle descrizioni previste dallo schema di configurazione DAB 2.1.7." @click="useDabSchema = !useDabSchema">
-          Schema DAB 2.1.7: {{ useDabSchema ? 'attivo' : 'disattivo' }}
+        <button class="schema-toggle" type="button" :aria-pressed="useDabSchema" title="Allow descriptions defined by the DAB 2.1.7 configuration schema to be created." @click="useDabSchema = !useDabSchema">
+          DAB 2.1.7 schema: {{ useDabSchema ? 'enabled' : 'disabled' }}
         </button>
-        <p v-if="useDabSchema" class="schema-help">{{ missingDescriptions.length }} descrizioni da aggiungere. I campi vengono creati solo al clic su Aggiungi.</p>
-        <p class="tree-help">Apri gli oggetti per seguire i livelli del documento e seleziona una description da modificare.</p>
+        <p v-if="useDabSchema" class="schema-help">{{ missingDescriptions.length }} descriptions to add. Fields are created only when you click Add.</p>
+        <p class="tree-help">Expand objects to navigate the document structure, then select a description to edit.</p>
         <div v-if="descriptionTree.length" class="tree-scroll">
           <DescriptionTreeNode
             v-for="node in descriptionTree"
@@ -512,14 +514,14 @@ async function resetFile() {
           />
         </div>
         <div v-else class="tree-empty">
-          Nessun campo <code>description</code> testuale trovato nel file.
+          No text-valued <code>description</code> fields found in this file.
         </div>
       </aside>
 
       <div
         class="resize-handle"
         role="separator"
-        aria-label="Ridimensiona il pannello di navigazione"
+        aria-label="Resize the navigation panel"
         aria-orientation="vertical"
         :aria-valuenow="sidebarWidth"
         aria-valuemin="220"
@@ -538,9 +540,9 @@ async function resetFile() {
       <section class="editor-panel">
         <div class="editor-heading">
           <div class="editor-title-group">
-            <span class="eyebrow">CAMPO SELEZIONATO</span>
-            <h2>{{ selected?.path ?? 'Nessuna description selezionata' }}</h2>
-            <p v-if="selected">Modifica il testo qui sotto. Il contenuto aggiornato verrà mantenuto nel JSON originale.</p>
+            <span class="eyebrow">SELECTED FIELD</span>
+            <h2>{{ selected?.path ?? 'No description selected' }}</h2>
+            <p v-if="selected">Edit the text below. Your changes will be saved in the original JSON.</p>
           </div>
           <span v-if="selected" class="field-counter">DESCRIPTION {{ selectedIndex }} / {{ descriptions.length }}</span>
         </div>
@@ -555,9 +557,9 @@ async function resetFile() {
 
         <div v-else class="no-selection">
           <span class="no-selection-mark">¶</span>
-          <h3>Nessuna descrizione da modificare</h3>
-          <p v-if="missingDescriptions.length">Scegli <strong>Aggiungi description</strong> nell'albero per creare un campo e iniziare a scrivere.</p>
-          <p v-else>Carica un JSON che contenga proprietà <code>description</code> testuali oppure attiva lo schema DAB per aggiungere quelle previste.</p>
+          <h3>No descriptions to edit</h3>
+          <p v-if="missingDescriptions.length">Choose <strong>Add description</strong> in the tree to create a field and start writing.</p>
+          <p v-else>Load a JSON file with text-valued <code>description</code> properties, or enable the DAB schema to add supported ones.</p>
         </div>
       </section>
     </section>

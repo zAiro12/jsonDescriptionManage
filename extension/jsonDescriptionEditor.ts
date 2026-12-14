@@ -35,7 +35,7 @@ export class JsonDescriptionEditorProvider implements vscode.CustomTextEditorPro
       try {
         JSON.parse(message.text)
       } catch {
-        vscode.window.setStatusBarMessage('JSON Description Manager: modifica non valida.', 3000)
+        vscode.window.setStatusBarMessage('JSON Description Manager: invalid edit.', 3000)
         return
       }
 

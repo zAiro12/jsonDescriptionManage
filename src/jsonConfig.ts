@@ -26,22 +26,22 @@ export function jsonType(value: JsonValue): JsonType {
 
 function getEntity(root: JsonValue, name: string): JsonObject {
   if (!isJsonObject(root) || !isJsonObject(root.entities) || !Object.hasOwn(root.entities, name)) {
-    throw new Error('Seleziona un’entità esistente.')
+    throw new Error('Select an existing entity.')
   }
   const entity = root.entities[name]
   if (!isJsonObject(entity))
-    throw new Error('La configurazione dell’entità deve essere un oggetto.')
+    throw new Error('The entity configuration must be an object.')
   return entity
 }
 
 function readFields(value: JsonValue): JsonObject[] {
-  if (!Array.isArray(value)) throw new Error('fields deve essere un array di oggetti con name.')
+  if (!Array.isArray(value)) throw new Error('fields must be an array of objects with a name.')
   const names = new Set<string>()
   return value.map((field) => {
     if (!isJsonObject(field) || typeof field.name !== 'string' || !field.name.trim()) {
-      throw new Error('Ogni campo deve essere un oggetto con un name testuale non vuoto.')
+      throw new Error('Each field must be an object with a non-empty string name.')
     }
-    if (names.has(field.name)) throw new Error(`Nome campo duplicato: ${field.name}.`)
+    if (names.has(field.name)) throw new Error(`Duplicate field name: ${field.name}.`)
     names.add(field.name)
     return field
   })
@@ -50,11 +50,11 @@ function readFields(value: JsonValue): JsonObject[] {
 export function extractFields(source: JsonValue, entityName: string): JsonObject[] {
   if (Array.isArray(source)) return readFields(source)
   if (!isJsonObject(source))
-    throw new Error('Importa un array fields, un oggetto con fields o una configurazione DAB.')
+    throw new Error('Import a fields array, an object containing fields, or a DAB configuration.')
   if (Object.hasOwn(source, 'fields')) return readFields(source.fields ?? null)
   const entity = getEntity(source, entityName)
   if (!Object.hasOwn(entity, 'fields'))
-    throw new Error(`L’entità ${entityName} nel file importato non contiene fields.`)
+    throw new Error(`The imported file does not contain fields for the ${entityName} entity.`)
   return readFields(entity.fields ?? null)
 }
 
@@ -63,9 +63,9 @@ export function parseFieldNames(text: string): string[] {
     .split(/[\r\n,;]+/)
     .map((name) => name.trim())
     .filter(Boolean)
-  if (!names.length) throw new Error('Inserisci almeno un nome campo.')
+  if (!names.length) throw new Error('Enter at least one field name.')
   if (new Set(names).size !== names.length)
-    throw new Error('L’elenco contiene nomi campo duplicati.')
+    throw new Error('The list contains duplicate field names.')
   return names
 }
 
@@ -77,7 +77,7 @@ export function mergeEntityFields(
   const entity = getEntity(root, entityName)
   const current = Object.hasOwn(entity, 'fields') ? readFields(entity.fields ?? null) : []
   const fields = readFields(incoming)
-  if (!fields.length) throw new Error('Il file importato non contiene campi.')
+  if (!fields.length) throw new Error('The imported file contains no fields.')
   const merged = current.map((field) => ({ ...field }))
   const source = isJsonObject(entity.source) ? entity.source : null
   const keyFields = source?.['key-fields']
@@ -99,7 +99,7 @@ export function mergeEntityFields(
     }
   }
   if (!isJsonObject(root) || !isJsonObject(root.entities))
-    throw new Error('Configurazione entities non valida.')
+    throw new Error('Invalid entities configuration.')
   return {
     ...root,
     entities: { ...root.entities, [entityName]: { ...entity, fields: merged } },
