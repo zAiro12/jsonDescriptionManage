@@ -41,7 +41,37 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: ./dist
+      - name: Check Pages artifact availability
+        id: artifact-check
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pages-artifact-check
+      - name: Wait before retrying artifact lookup
+        if: steps.artifact-check.outcome == 'failure'
+        run: sleep 5
+      - name: Retry Pages artifact availability
+        if: steps.artifact-check.outcome == 'failure'
+        id: artifact-retry
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pages-artifact-check
+      - name: Wait before final artifact lookup
+        if: steps.artifact-retry.outcome == 'failure'
+        run: sleep 10
+      - name: Final Pages artifact availability check
+        if: steps.artifact-retry.outcome == 'failure'
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pages-artifact-check
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

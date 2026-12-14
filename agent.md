@@ -319,6 +319,7 @@ Regole:
 - Verificare l'esito di commit e push prima di dichiarare la richiesta completata. Se sono bloccati da errori, conflitti, autenticazione o protezioni del branch, segnalarlo senza forzare né aggirare le protezioni.
 - Non cambiare permessi, environment, regole di protezione o pubblicazione per aggirare una policy GitHub.
 - Il deploy Pages usa l'environment `github-pages`. Se GitHub rifiuta il deploy per le regole di protezione, la correzione va fatta nelle impostazioni dell'environment autorizzando il branch previsto; non rimuovere l'environment dal workflow come workaround.
+- Il workflow Pages usa un nome artifact distinto per ogni tentativo e verifica la disponibilità dell'artifact prima del deploy, con tentativi limitati in caso di ritardo.
 - La pubblicazione della VSIX deve avvenire solo secondo gli eventi e le condizioni definiti nel workflow e la versione del pacchetto. La pubblicazione Marketplace usa GitHub Actions OIDC e va eseguita solo per versioni nuove, salvo pubblicazione manuale concordata.
 - Non creare tag o release senza richiesta o senza una procedura di rilascio concordata.
 - La versione 0.2.0 include l'editor completo DAB, l'importazione dei campi e il profilo con parametri a livello entità. Per un nuovo rilascio aggiornare la versione con npm, mantenendo allineati package.json e package-lock.json.
