@@ -19,6 +19,7 @@
 ## Versione online e download dell'estensione
 
 - **Web App:** [Apri JSON Description Manager](https://zairo12.github.io/jsonDescriptionManage/)
+- **Estensione VS Code nel Marketplace:** [JSON Description Manager](https://marketplace.visualstudio.com/items?itemName=zairo12.json-description-manager) (disponibile dopo la prima pubblicazione)
 - **Estensione VS Code:** [Scarica l'ultima versione (.vsix)](https://github.com/zAiro12/jsonDescriptionManage/releases/latest/download/json-description-manager.vsix)
 - **Codice sorgente:** [GitHub](https://github.com/zAiro12/jsonDescriptionManage)
 
@@ -30,11 +31,13 @@
 - Descrizioni Markdown, creazione guidata dei campi mancanti e contrasto migliorato.
 - Importazione tramite drag and drop e rimozione del workspace locale nella Web app.
 
-Per aggiornare l'estensione, scarica il VSIX dalla release e usa **Extensions → ... → Install from VSIX...**, poi ricarica VS Code se richiesto. Il pacchetto della release include sia l'extension host sia l'interfaccia aggiornata.
+Una volta pubblicata nel Marketplace, installa l'estensione da lì: VS Code la aggiorna automaticamente quando sono disponibili nuove versioni, se l'aggiornamento automatico delle estensioni è attivo. Chi l'ha installata tramite VSIX dovrà passare al Marketplace una sola volta. Il download VSIX resta disponibile come alternativa manuale; il pacchetto include sia l'extension host sia l'interfaccia aggiornata.
 
 La Web App viene pubblicata automaticamente su GitHub Pages a ogni push su `main`. Per abilitarla la prima volta, apri **Settings → Pages** nel repository e seleziona **GitHub Actions** come sorgente di pubblicazione.
 
-Il workflow **Package VS Code Extension** crea il VSIX e pubblica o aggiorna la release `v<versione di package.json>` a ogni push su `main`. Supporta anche i tag che iniziano con `v`. Prima di un nuovo rilascio, aggiornare la versione con npm e pubblicare il commit:
+Il workflow **Package VS Code Extension** crea il VSIX e pubblica o aggiorna la release `v<versione di package.json>` a ogni push su `main`. Quando la versione in `package.json` cambia, pubblica anche sul Marketplace se è configurato il secret GitHub Actions `VSCE_PAT` (token di pubblicazione del publisher `zairo12`). Per abilitare la pubblicazione automatica, creare/configurare il publisher nel Visual Studio Marketplace e aggiungere il token come secret del repository. Il workflow supporta anche i tag che iniziano con `v` per le release GitHub; la pubblicazione sul Marketplace avviene dal branch `main` al cambio di versione oppure tramite esecuzione manuale del workflow su `main`, solo per una versione non ancora pubblicata.
+
+Prima di un nuovo rilascio, aggiornare la versione con npm e pubblicare il commit:
 
 ```bash
 npm version 0.2.0 --no-git-tag-version --ignore-scripts
@@ -44,7 +47,7 @@ npm run build:all
 git push origin main
 ```
 
-Usare una versione nuova per i rilasci successivi. Dopo il completamento del workflow, verificare la release, il tag e l'asset `json-description-manager.vsix`; il solo push non garantisce il completamento della pubblicazione.
+Usare una versione nuova per i rilasci successivi. Dopo il completamento del workflow, verificare la release, il tag e l'asset `json-description-manager.vsix`; se configurata, verificare anche la pubblicazione sul Marketplace. Il solo push non garantisce il completamento della pubblicazione.
 
 ## Panoramica
 
