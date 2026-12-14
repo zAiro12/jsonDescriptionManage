@@ -4,14 +4,14 @@ import { ref, watch } from 'vue'
 export type DescriptionTreeItem = {
   id: string
   label: string
-  kind: 'branch' | 'description'
+  kind: 'branch' | 'description' | 'missing-description'
   path?: string
   count?: number
   children?: DescriptionTreeItem[]
 }
 
 const props = defineProps<{ node: DescriptionTreeItem; selectedId: string }>()
-defineEmits<{ select: [id: string] }>()
+defineEmits<{ select: [id: string]; create: [id: string] }>()
 
 const EXPANDED_PREFIX = 'jsonDescriptionManager.tree.'
 function readExpandedState(id: string): boolean {
@@ -49,9 +49,25 @@ watch(expanded, (value) => {
           :node="child"
           :selected-id="selectedId"
           @select="$emit('select', $event)"
+          @create="$emit('create', $event)"
         />
       </div>
     </template>
+
+    <button
+      v-else-if="node.kind === 'missing-description'"
+      type="button"
+      class="tree-description tree-add-description"
+      :aria-label="`Aggiungi description in ${node.path}`"
+      :title="node.path"
+      @click="$emit('create', node.id)"
+    >
+      <span class="tree-leaf-icon" aria-hidden="true">+</span>
+      <span class="tree-leaf-copy">
+        <strong>Aggiungi description</strong>
+        <small>{{ node.path }}</small>
+      </span>
+    </button>
 
     <button
       v-else
@@ -84,6 +100,8 @@ watch(expanded, (value) => {
 .tree-children { margin-left: 11px; padding-left: 9px; border-left: 1px solid #d9dee6; }
 .tree-description { min-height: 42px; margin: 2px 0; padding: 5px 7px; background: transparent; color: var(--tree-text, #3c3c3b); position: relative; }
 .tree-description:hover { background: var(--tree-hover, #edf2f8); }
+.tree-add-description { border-style: dashed; border-color: var(--tree-active-border, #cbd4df); }
+.tree-description:focus-visible { outline: 2px solid var(--ls-glaucous); outline-offset: -2px; }
 .tree-description.active { background: var(--tree-active-bg, #e8eef7); border-color: var(--tree-active-border, #d6e0ef); }
 .tree-description.active::before { content: ""; position: absolute; left: -1px; top: 5px; bottom: 5px; width: 3px; background: #ff168e; border-radius: 2px; }
 .tree-leaf-icon { color: var(--tree-icon, #01468a); font-size: 16px; width: 14px; text-align: center; }

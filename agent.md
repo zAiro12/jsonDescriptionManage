@@ -56,6 +56,7 @@ Usare le versioni e i vincoli effettivi presenti in `package.json` e `package-lo
 - `src/App.vue`: componente principale. Gestisce workspace, caricamento e serializzazione JSON, ricerca delle descrizioni, navigazione, selezione, temi, ridimensionamento del pannello, persistenza browser e bridge con VS Code.
 - `src/DescriptionTreeNode.vue`: componente ricorsivo per visualizzare i nodi dell'albero e lo stato espanso/compresso.
 - `src/MarkdownEditor.vue`: editor CodeMirror e toolbar Markdown.
+- `src/dabSchema.ts`: posizioni che consentono `description` nella configurazione DAB 2.1.7 e riconoscimento del riferimento `$schema`.
 - `src/main.ts`: bootstrap dell'app Vue.
 - `src/style.css`: stili globali e temi.
 - `index.html`: documento HTML di ingresso.
@@ -94,6 +95,16 @@ Regole per le descrizioni:
 - Dopo una modifica, l'albero e l'editor devono riflettere lo stesso documento sorgente.
 
 Non introdurre conversioni automatiche di valori non stringa in stringhe. Non cambiare la semantica dei dati originali.
+
+### Creazione guidata DAB
+
+- Il comando **Schema DAB 2.1.7** abilita le voci **Aggiungi description**. Si attiva automaticamente per riferimenti `$schema` DAB riconosciuti e può essere attivato manualmente per configurazioni prive del riferimento.
+- Integrare solo le posizioni consentite dallo schema fisso 2.1.7: `runtime.mcp`, `entities.<nome>`, `entities.<nome>.fields[]` e `entities.<nome>.source.parameters[]` nel formato array.
+- Mostrare le voci anche nei rami senza descrizioni esistenti, ma non contarle tra le descrizioni già create.
+- Creare una stringa vuota e selezionarla nell'editor solo dopo l'azione esplicita dell'utente. Non creare contenitori mancanti e non sovrascrivere proprietà già presenti, anche se non testuali.
+- Mantenere gli identificatori di selezione e di espansione compatibili con i workspace esistenti; distinguere indici degli array e chiavi degli oggetti durante il controllo delle posizioni consentite.
+- La funzione opera anche in VS Code tramite il bridge esistente. Nel browser, salvare la modalità DAB nel workspace v2 mantenendo compatibilità con i salvataggi precedenti.
+- Le regole integrate non sono un validatore completo JSON Schema e non richiedono chiamate di rete.
 
 ## 6. Requisiti UX e comportamento
 
@@ -260,6 +271,7 @@ Eseguire i controlli pertinenti dopo le modifiche:
 ```bash
 npm ci
 npm run type-check
+npm test
 npm run build
 npm run build:extension
 npm run build:all

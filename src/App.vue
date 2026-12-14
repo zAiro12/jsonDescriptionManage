@@ -2,6 +2,8 @@
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, shallowRef, triggerRef, watch } from 'vue'
 import DescriptionTreeNode from './DescriptionTreeNode.vue'
 import type { DescriptionTreeItem } from './DescriptionTreeNode.vue'
+import { canCreateDabDescription, isDabSchemaUri } from './dabSchema'
+import type { JsonPath } from './dabSchema'
 
 const MarkdownEditor = defineAsyncComponent(() => import('./MarkdownEditor.vue'))
 
@@ -10,6 +12,7 @@ type DescriptionEntry = {
   id: string
   path: string
   value: string
+  missing: boolean
   update: (value: string) => void
 }
 
@@ -19,6 +22,7 @@ const fileName = ref('Nessun file selezionato')
 const error = ref('')
 const notice = ref('')
 const activeId = ref('')
+const useDabSchema = ref(false)
 type ThemeMode = 'dark' | 'light'
 const theme = ref<ThemeMode>('dark')
 const sidebarWidth = ref(292)
@@ -54,6 +58,7 @@ async function handleHostMessage(event: MessageEvent) {
     if (!sameData) {
       applyingHostDocument = true
       data.value = parsed as JsonValue
+      if (!hasLoaded.value) useDabSchema.value = isRecord(data.value) && isDabSchemaUri(data.value.$schema)
       hasLoaded.value = true
       activeId.value = ''
       await nextTick()
@@ -84,6 +89,9 @@ function restoreWorkspace() {
     }
     if (typeof saved.fileName === 'string') fileName.value = saved.fileName
     if (typeof saved.activeId === 'string') activeId.value = saved.activeId
+    useDabSchema.value = typeof saved.useDabSchema === 'boolean'
+      ? saved.useDabSchema
+      : isRecord(data.value) && isDabSchemaUri(data.value.$schema)
     localSaveStatus.value = 'saved'
   } catch {
     localSaveStatus.value = 'error'
@@ -99,6 +107,7 @@ function persistWorkspace() {
       data: hasLoaded.value ? data.value : null,
       fileName: fileName.value,
       activeId: activeId.value,
+      useDabSchema: useDabSchema.value,
       theme: theme.value,
       sidebarWidth: sidebarWidth.value,
     }))
@@ -143,7 +152,7 @@ watch(
   { deep: true, flush: 'post' },
 )
 
-watch([fileName, activeId, theme, sidebarWidth], scheduleWorkspaceSave, { flush: 'post' })
+watch([fileName, activeId, useDabSchema, theme, sidebarWidth], scheduleWorkspaceSave, { flush: 'post' })
 
 if (isVsCode) {
   window.addEventListener('message', handleHostMessage)
@@ -202,11 +211,11 @@ function isRecord(value: JsonValue): value is { [key: string]: JsonValue } {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function formatPath(parts: string[]): string {
-  return parts.reduce((path, part) => /^\d+$/.test(part) ? `${path}[${part}]` : `${path}.${part}`, '$')
+function formatPath(parts: JsonPath): string {
+  return parts.reduce<string>((path, part) => typeof part === 'number' ? `${path}[${part}]` : `${path}.${part}`, '$')
 }
 
-function setAtPath(root: JsonValue, path: string[], value: string) {
+function setAtPath(root: JsonValue, path: JsonPath, value: string) {
   let current: JsonValue = root
   for (const part of path.slice(0, -1)) {
     let next: JsonValue | undefined
@@ -230,13 +239,13 @@ function buildDescriptionTree(root: JsonValue): { nodes: DescriptionTreeItem[]; 
     return nodes.reduce((total, node) => total + (node.kind === 'description' ? 1 : node.count ?? 0), 0)
   }
 
-  function createNode(value: JsonValue, path: string[], label: string): DescriptionTreeItem | null {
+  function createNode(value: JsonValue, path: JsonPath, label: string): DescriptionTreeItem | null {
     if (Array.isArray(value)) {
       const children = value
-        .map((child, index) => createNode(child, [...path, String(index)], `[${index}]`))
+        .map((child, index) => createNode(child, [...path, index], `[${index}]`))
         .filter((node): node is DescriptionTreeItem => node !== null)
       return children.length
-        ? { id: JSON.stringify(path), label, kind: 'branch', count: countDescriptions(children), children }
+        ? { id: JSON.stringify(path.map(String)), label, kind: 'branch', count: countDescriptions(children), children }
         : null
     }
     if (!isRecord(value)) return null
@@ -246,9 +255,10 @@ function buildDescriptionTree(root: JsonValue): { nodes: DescriptionTreeItem[]; 
       const childPath = [...path, key]
       if (key === 'description' && typeof child === 'string') {
         const entry: DescriptionEntry = {
-          id: JSON.stringify(childPath),
+          id: JSON.stringify(childPath.map(String)),
           path: formatPath(childPath),
           value: child,
+          missing: false,
           update: (next) => setAtPath(root, childPath, next),
         }
         entries.push(entry)
@@ -258,9 +268,21 @@ function buildDescriptionTree(root: JsonValue): { nodes: DescriptionTreeItem[]; 
         if (childNode) children.push(childNode)
       }
     }
+    if (useDabSchema.value && canCreateDabDescription(path, value)) {
+      const childPath = [...path, 'description']
+      const entry: DescriptionEntry = {
+        id: JSON.stringify(childPath.map(String)),
+        path: formatPath(childPath),
+        value: '',
+        missing: true,
+        update: (next) => setAtPath(root, childPath, next),
+      }
+      entries.push(entry)
+      children.push({ id: entry.id, label: 'Aggiungi description', kind: 'missing-description', path: entry.path })
+    }
 
     return children.length
-      ? { id: JSON.stringify(path), label, kind: 'branch', count: countDescriptions(children), children }
+      ? { id: JSON.stringify(path.map(String)), label, kind: 'branch', count: countDescriptions(children), children }
       : null
   }
 
@@ -272,9 +294,21 @@ const treeState = computed(() => hasLoaded.value
   ? buildDescriptionTree(data.value)
   : { nodes: [], entries: [] })
 const descriptionTree = computed(() => treeState.value.nodes)
-const descriptions = computed(() => treeState.value.entries)
+const descriptions = computed(() => treeState.value.entries.filter((entry) => !entry.missing))
+const missingDescriptions = computed(() => treeState.value.entries.filter((entry) => entry.missing))
 const selected = computed(() => descriptions.value.find((item) => item.id === activeId.value) ?? descriptions.value[0])
 const selectedIndex = computed(() => selected.value ? descriptions.value.findIndex((item) => item.id === selected.value?.id) + 1 : 0)
+
+function createDescription(id: string) {
+  const entry = missingDescriptions.value.find((item) => item.id === id)
+  if (!entry) {
+    error.value = 'La descrizione non può più essere aggiunta in questa posizione.'
+    return
+  }
+  entry.update('')
+  activeId.value = id
+  error.value = ''
+}
 
 async function loadFile(event: Event) {
   const input = event.target as HTMLInputElement
@@ -293,6 +327,7 @@ async function importFile(file: File) {
     if (!/\.json$/i.test(file.name)) throw new Error('Seleziona un file con estensione .json.')
     const parsed: unknown = JSON.parse(await file.text())
     data.value = parsed as JsonValue
+    useDabSchema.value = isRecord(data.value) && isDabSchemaUri(data.value.$schema)
     hasLoaded.value = true
     fileName.value = file.name
     activeId.value = ''
@@ -370,6 +405,7 @@ async function resetFile() {
   hasLoaded.value = false
   fileName.value = 'Nessun file selezionato'
   activeId.value = ''
+  useDabSchema.value = false
   error.value = ''
   notice.value = ''
   await nextTick()
@@ -460,6 +496,10 @@ async function resetFile() {
           </div>
           <span class="tree-total">{{ descriptions.length }}</span>
         </div>
+        <button class="schema-toggle" type="button" :aria-pressed="useDabSchema" title="Consenti la creazione delle descrizioni previste dallo schema di configurazione DAB 2.1.7." @click="useDabSchema = !useDabSchema">
+          Schema DAB 2.1.7: {{ useDabSchema ? 'attivo' : 'disattivo' }}
+        </button>
+        <p v-if="useDabSchema" class="schema-help">{{ missingDescriptions.length }} descrizioni da aggiungere. I campi vengono creati solo al clic su Aggiungi.</p>
         <p class="tree-help">Apri gli oggetti per seguire i livelli del documento e seleziona una description da modificare.</p>
         <div v-if="descriptionTree.length" class="tree-scroll">
           <DescriptionTreeNode
@@ -468,6 +508,7 @@ async function resetFile() {
             :node="node"
             :selected-id="selected?.id ?? ''"
             @select="activeId = $event"
+            @create="createDescription"
           />
         </div>
         <div v-else class="tree-empty">
@@ -515,7 +556,8 @@ async function resetFile() {
         <div v-else class="no-selection">
           <span class="no-selection-mark">¶</span>
           <h3>Nessuna descrizione da modificare</h3>
-          <p>Carica un JSON che contenga proprietà <code>description</code> testuali per iniziare.</p>
+          <p v-if="missingDescriptions.length">Scegli <strong>Aggiungi description</strong> nell'albero per creare un campo e iniziare a scrivere.</p>
+          <p v-else>Carica un JSON che contenga proprietà <code>description</code> testuali oppure attiva lo schema DAB per aggiungere quelle previste.</p>
         </div>
       </section>
     </section>
@@ -911,6 +953,21 @@ body { overflow: hidden; }
 }
 .tree-panel-heading { flex: 0 0 auto; }
 .tree-help { flex: 0 0 auto; margin: 9px 4px 10px; }
+.schema-toggle {
+  flex: 0 0 auto;
+  margin: 10px 4px 0;
+  padding: 7px 8px;
+  border: 1px solid var(--app-border);
+  border-radius: 4px;
+  background: var(--app-surface);
+  color: var(--app-text);
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+}
+.schema-toggle[aria-pressed='true'] { border-color: var(--ls-glaucous); }
+.schema-toggle:focus-visible { outline: 2px solid var(--ls-glaucous); outline-offset: 2px; }
+.schema-help { flex: 0 0 auto; margin: 7px 4px 0; color: var(--app-muted); font-size: 12px; line-height: 1.4; }
 .tree-scroll {
   flex: 1 1 0;
   min-height: 0;
@@ -1171,6 +1228,8 @@ body { background: var(--app-background, #f2f2f2); }
     padding: 7px 8px 5px;
   }
   .theme-dark .tree-panel { border-bottom-color: #6284bb; }
+  .schema-help { display: none; }
+  .schema-toggle { margin-top: 4px; padding: 4px 6px; font-size: 10px; }
   .tree-panel-heading h2 { font-size: 14px; }
   .tree-help { display: none; }
   .tree-scroll { margin-top: 4px; }

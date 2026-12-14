@@ -63,6 +63,21 @@ L'applicazione lavora interamente nel browser: il file non viene inviato a un ba
 - Consente di ridimensionare il pannello laterale trascinando il divisore, come in VS Code.
 - Un doppio clic sul divisore ripristina la larghezza predefinita.
 
+### Creazione delle descrizioni per Data API builder
+
+Il comando **Schema DAB 2.1.7** nel pannello di navigazione abilita la creazione dei campi previsti dallo [schema di configurazione DAB 2.1.7](https://github.com/Azure/data-api-builder/releases/download/v2.1.7/dab.draft.schema.json). Si attiva automaticamente se il documento contiene un `$schema` riconoscibile di Data API builder; per configurazioni senza riferimento allo schema, attivalo manualmente.
+
+La gerarchia mostra **Aggiungi description** solo negli oggetti già presenti che consentono quel campo:
+
+- Configurazione MCP globale: `runtime.mcp`.
+- Singole entità: `entities.<nome>`.
+- Campi delle entità: `entities.<nome>.fields[]`.
+- Parametri nel formato array: `entities.<nome>.source.parameters[]`.
+
+Premendo **Aggiungi description** viene inserita una stringa vuota e si apre l'editor Markdown per scriverla. Le voci da aggiungere non contano come descrizioni esistenti e non modificano il JSON finché non vengono attivate. Non vengono creati contenitori mancanti né sostituite proprietà `description` già presenti, nemmeno se non testuali.
+
+Il riferimento è fisso alla versione 2.1.7: l'app integra le regole relative alle posizioni di `description`, senza scaricare schemi o validare l'intera configurazione DAB. La funzione è disponibile anche nell'estensione VS Code; nella Web app la scelta e i campi creati vengono salvati nel workspace locale.
+
 ### Editor Markdown
 
 L'editor è basato su **CodeMirror 6** e include:
@@ -195,6 +210,7 @@ Vite mostrerà nel terminale l'indirizzo locale da aprire nel browser.
 | `npm run build` | Esegue il controllo dei tipi e crea la build di produzione |
 | `npm run build-only` | Crea la build senza eseguire prima il controllo dei tipi |
 | `npm run type-check` | Controlla i tipi TypeScript e i componenti Vue |
+| `npm test` | Verifica le regole di creazione delle descrizioni DAB |
 | `npm run preview` | Serve localmente la build di produzione |
 | `npm run lint` | Esegue Oxlint ed ESLint con correzione automatica |
 | `npm run format` | Formatta i file nella cartella `src/` |
@@ -266,6 +282,7 @@ Evita di usare la persistenza locale come unico archivio per file importanti: es
 ## Limiti attuali
 
 - Sono modificabili le proprietà chiamate esattamente `description` con valore stringa.
+- La creazione di nuove descrizioni è limitata alle posizioni previste dallo schema DAB 2.1.7 integrato.
 - Non è presente una validazione tramite JSON Schema.
 - Non è previsto il salvataggio automatico del file direttamente sul percorso originale del computer: l'output viene scaricato come nuovo file.
 - Le preferenze e il workspace non vengono sincronizzati tra dispositivi.

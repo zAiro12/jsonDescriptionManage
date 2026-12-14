@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { canCreateDabDescription, isDabSchemaUri } from '../dabSchema.ts'
+import type { JsonPath } from '../dabSchema.ts'
+
+test('allows missing descriptions only at DAB runtime configuration locations', () => {
+  const allowed: JsonPath[] = [
+    ['runtime', 'mcp'],
+    ['entities', 'Books'],
+    ['entities', '0'],
+    ['entities', 'Books', 'fields', 0],
+    ['entities', 'Books', 'source', 'parameters', 1],
+  ]
+  for (const path of allowed) assert.equal(canCreateDabDescription(path, {}), true, JSON.stringify(path))
+
+  const forbidden: JsonPath[] = [
+    [],
+    ['runtime'],
+    ['data-source'],
+    ['runtime', 'rest'],
+    ['entities'],
+    ['entities', 0],
+    ['entities', 'Books', 'source'],
+    ['entities', 'Books', 'permissions', 0],
+    ['entities', 'Books', 'fields', '0'],
+    ['entities', 'Books', 'source', 'parameters', 'name'],
+    ['entities', 'Books', 'fields', 0, 'extra'],
+    ['autoentities', 'default', 'template'],
+    ['properties', 'entities', 'Books'],
+  ]
+  for (const path of forbidden) assert.equal(canCreateDabDescription(path, {}), false, JSON.stringify(path))
+})
+
+test('does not replace existing descriptions or offer creation on non-objects', () => {
+  const path = ['entities', 'Books']
+  for (const description of ['', 'Existing', null, false, 0, {}, []]) {
+    const value = { description }
+    assert.equal(canCreateDabDescription(path, value), false)
+    assert.deepEqual(value, { description })
+  }
+  for (const value of [null, [], 'text', 1, true]) {
+    assert.equal(canCreateDabDescription(path, value), false)
+  }
+})
+
+test('recognizes DAB schema references without enabling DAB mode for JSON schemas or unrelated URLs', () => {
+  assert.equal(isDabSchemaUri('https://github.com/Azure/data-api-builder/releases/download/v2.1.7/dab.draft.schema.json'), true)
+  assert.equal(isDabSchemaUri('https://github.com/Azure/data-api-builder/releases/latest/download/dab.draft.schema.json'), true)
+  assert.equal(isDabSchemaUri('https://raw.githubusercontent.com/Azure/data-api-builder/main/schemas/dab.draft.schema.json'), true)
+  for (const value of [undefined, null, {}, 'http://json-schema.org/draft-07/schema', 'https://example.com/dab.draft.schema.json']) {
+    assert.equal(isDabSchemaUri(value), false)
+  }
+})
