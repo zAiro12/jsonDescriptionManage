@@ -23,6 +23,8 @@ type ThemeMode = 'dark' | 'light'
 const theme = ref<ThemeMode>('dark')
 const sidebarWidth = ref(292)
 const localSaveStatus = ref<'ready' | 'saving' | 'saved' | 'error'>('ready')
+const isDraggingFile = ref(false)
+let dragDepth = 0
 
 declare global {
   interface Window {
@@ -279,9 +281,16 @@ async function loadFile(event: Event) {
   const file = input.files?.[0]
   if (!file) return
 
+  await importFile(file)
+  input.value = ''
+}
+
+async function importFile(file: File) {
+  if (isVsCode) return
   error.value = ''
   notice.value = ''
   try {
+    if (!/\.json$/i.test(file.name)) throw new Error('Seleziona un file con estensione .json.')
     const parsed: unknown = JSON.parse(await file.text())
     data.value = parsed as JsonValue
     hasLoaded.value = true
@@ -289,12 +298,40 @@ async function loadFile(event: Event) {
     activeId.value = ''
     showNotice(`File caricato: ${file.name}`)
   } catch (err) {
-    hasLoaded.value = false
-    data.value = null
     error.value = err instanceof Error ? err.message : 'Impossibile leggere il file.'
-  } finally {
-    input.value = ''
   }
+}
+
+function handleDragEnter(event: DragEvent) {
+  if (isVsCode || !event.dataTransfer?.types.includes('Files')) return
+  event.preventDefault()
+  dragDepth++
+  isDraggingFile.value = true
+}
+
+function handleDragOver(event: DragEvent) {
+  if (isVsCode || !event.dataTransfer?.types.includes('Files')) return
+  event.preventDefault()
+  event.dataTransfer.dropEffect = 'copy'
+}
+
+function handleDragLeave() {
+  dragDepth = Math.max(0, dragDepth - 1)
+  isDraggingFile.value = dragDepth > 0
+}
+
+async function handleFileDrop(event: DragEvent) {
+  if (isVsCode) return
+  event.preventDefault()
+  dragDepth = 0
+  isDraggingFile.value = false
+  const files = event.dataTransfer?.files
+  if (!files || files.length !== 1) {
+    error.value = 'Trascina un solo file JSON alla volta.'
+    return
+  }
+  const file = files[0]
+  if (file) await importFile(file)
 }
 
 function validateAndDownload() {
@@ -326,13 +363,21 @@ function validateAndDownload() {
   }
 }
 
-function resetFile() {
+async function resetFile() {
+  if (isVsCode) return
+  if (noticeTimer !== undefined) window.clearTimeout(noticeTimer)
   data.value = null
   hasLoaded.value = false
   fileName.value = 'Nessun file selezionato'
   activeId.value = ''
   error.value = ''
   notice.value = ''
+  await nextTick()
+  if (saveTimer !== undefined) window.clearTimeout(saveTimer)
+  persistWorkspace()
+  if (localSaveStatus.value === 'error') {
+    error.value = 'Impossibile cancellare il file dalla memoria locale. Il browser potrebbe ripristinarlo al prossimo accesso.'
+  }
 }
 </script>
 
@@ -373,6 +418,9 @@ function resetFile() {
           Importa JSON
           <input type="file" accept=".json,application/json" @change="loadFile" />
         </label>
+        <button v-if="!isVsCode && hasLoaded" class="button button-secondary" type="button" title="Cancella il file dalla memoria locale e torna alla schermata iniziale. Il file originale sul disco non viene eliminato." @click="resetFile">
+          Rimuovi file
+        </button>
         <button class="button button-theme" type="button" :aria-pressed="theme === 'dark'" @click="toggleTheme">
           {{ theme === 'dark' ? 'Tema chiaro' : 'Tema scuro' }}
         </button>
@@ -385,11 +433,20 @@ function resetFile() {
     <div v-if="error" class="message message-error"><strong>Errore di lettura</strong> {{ error }}</div>
     <div v-if="notice" class="message message-success"><strong>✓</strong> {{ notice }}</div>
 
-    <section v-if="!hasLoaded" class="empty-state">
+    <section
+      v-if="!hasLoaded"
+      class="empty-state"
+      :class="{ 'drop-active': isDraggingFile }"
+      @dragenter="handleDragEnter"
+      @dragover="handleDragOver"
+      @dragleave="handleDragLeave"
+      @drop="handleFileDrop"
+    >
       <div class="empty-symbol">{ }</div>
       <span class="eyebrow">PRONTO PER INIZIARE</span>
       <h2>Carica un file JSON</h2>
       <p>Il contenuto viene elaborato interamente nel browser. Individuerò automaticamente tutti i campi <code>description</code> testuali, anche negli oggetti e negli array annidati.</p>
+      <p v-if="!isVsCode" class="drop-hint">{{ isDraggingFile ? 'Rilascia qui il file JSON' : 'Trascina qui un file JSON oppure selezionalo dal computer.' }}</p>
       <label v-if="!isVsCode" class="button button-primary empty-upload">Seleziona file JSON<input type="file" accept=".json,application/json" @change="loadFile" /></label>
       <span class="privacy-note">{{ isVsCode ? 'Apri un file JSON con JSON Description Manager.' : 'Il file non viene caricato su alcun server.' }}</span>
     </section>
@@ -416,7 +473,6 @@ function resetFile() {
         <div v-else class="tree-empty">
           Nessun campo <code>description</code> testuale trovato nel file.
         </div>
-        <button v-if="!isVsCode" class="reset-button" @click="resetFile">Rimuovi file</button>
       </aside>
 
       <div
@@ -694,6 +750,11 @@ footer {
   min-height: 0;
   margin-bottom: 8px;
 }
+.empty-state.drop-active {
+  outline: 3px dashed var(--ls-glaucous);
+  outline-offset: -6px;
+}
+.empty-state .drop-hint { font-weight: 600; }
 
 @media (max-width: 900px) {
   .app-shell { width: min(100% - 36px, 1600px); }

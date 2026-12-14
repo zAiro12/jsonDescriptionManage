@@ -46,6 +46,8 @@ L'applicazione lavora interamente nel browser: il file non viene inviato a un ba
 ### Importazione e ricerca delle descrizioni
 
 - Importa un file `.json` dal computer.
+- Nella schermata iniziale puoi anche trascinare e rilasciare un singolo file `.json`.
+- Un file non valido mostra un errore senza sostituire il documento già caricato.
 - Analizza ricorsivamente oggetti e array.
 - Individua le proprietà `description` il cui valore è una stringa.
 - Ignora le proprietà `description` che non contengono stringhe.
@@ -128,6 +130,8 @@ Le modifiche vengono salvate automaticamente nel `localStorage` del browser. Al 
 
 Nella parte superiore dell'interfaccia è mostrato lo stato del salvataggio.
 
+Il pulsante **Rimuovi file** nella barra principale cancella immediatamente il JSON dalla memoria locale e torna alla schermata iniziale, anche dopo un ricaricamento. Tema e preferenze vengono mantenuti. Il file originale sul disco non viene eliminato; esporta prima eventuali modifiche che vuoi conservare.
+
 **Importante:** il salvataggio è locale al browser e all'origine del sito. Non è una copia di backup del file sul disco e non sincronizza i dati tra browser o dispositivi. Cancellando i dati del sito dal browser, il workspace memorizzato può essere perso. Per conservare una copia indipendente, usa **Valida e scarica**.
 
 ### Validazione ed esportazione
@@ -206,7 +210,7 @@ npm run preview
 ## Utilizzo
 
 1. Avvia l'applicazione e seleziona **Importa JSON**.
-2. Scegli un file JSON dal computer.
+2. Scegli un file JSON dal computer oppure trascinalo nella schermata iniziale.
 3. Esplora la navigazione ad albero e apri le cartelle necessarie.
 4. Seleziona una voce `description`.
 5. Modifica il contenuto nell'editor. Puoi digitare Markdown oppure utilizzare i pulsanti della toolbar.

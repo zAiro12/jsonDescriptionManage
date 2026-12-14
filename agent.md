@@ -206,16 +206,13 @@ Quando si modifica il bridge, prevenire cicli di aggiornamento tra messaggi host
 - Applicare le modifiche tramite API VS Code e lasciare che VS Code gestisca il salvataggio.
 - Non usare API Node per aggirare il modello di documento VS Code quando si scrive il file.
 
-## 9. Drag and drop — requisito da chiarire prima dell'implementazione
+## 9. Drag and drop e rimozione del file
 
-Il drag and drop è stato richiesto, ma il tipo di interazione non è stato ancora confermato. Non implementare una semantica a intuito.
-
-Le due interpretazioni distinte sono:
-
-1. **Drop di file JSON nella finestra**: trascinare un file dal file manager nella Web app per importarlo. In questo caso il drop deve riutilizzare il flusso di importazione esistente, gestire file non JSON e JSON non valido e non sovrascrivere il workspace finché il nuovo file non è stato letto e validato.
-2. **Riordino/spostamento nell'albero**: trascinare nodi dell'albero per riordinare o spostare elementi nel JSON. Questa operazione modifica la struttura dei dati e richiede regole esplicite su quali nodi sono trascinabili, destinazioni valide, spostamento tra array/oggetti, collisioni di chiavi, aggiornamento dei percorsi, undo e comportamento in VS Code.
-
-Non confondere il drag del divisore di ridimensionamento del pannello con il drag and drop dei file o dei nodi. Prima di implementare la seconda opzione, chiedere conferma delle regole di spostamento e se il riordino debba essere consentito anche tra proprietà di oggetti.
+- La schermata iniziale della Web app accetta il drop di un singolo file `.json`, con evidenziazione dell'area durante il trascinamento.
+- Il drop e il selettore file riutilizzano lo stesso flusso di importazione e validazione. Un errore non sostituisce il workspace corrente.
+- **Rimuovi file**, nella barra principale anche su mobile, azzera il documento e salva immediatamente il workspace vuoto nel `localStorage`, mantenendo tema e preferenze. Il file sul disco non viene eliminato.
+- Questi flussi sono disponibili solo nella Web app, non nella Webview VS Code.
+- Il drag and drop non sposta né riordina nodi dell'albero. Una futura modifica della struttura JSON richiede regole esplicite su nodi, destinazioni, collisioni, percorsi e undo.
 
 ## 10. Accessibilità e qualità dell'interfaccia
 
@@ -287,6 +284,9 @@ Workflow presenti:
 
 Regole:
 
+- Al termine di ogni richiesta che modifica il repository, dopo le verifiche pertinenti, creare sempre un commit delle modifiche della richiesta ed eseguire il push sul branch corrente, salvo indicazioni esplicite diverse dell'utente.
+- Includere nel commit solo le modifiche della richiesta: non incorporare modifiche preesistenti o non pertinenti. Se non ci sono modifiche, non creare commit vuoti.
+- Verificare l'esito di commit e push prima di dichiarare la richiesta completata. Se sono bloccati da errori, conflitti, autenticazione o protezioni del branch, segnalarlo senza forzare né aggirare le protezioni.
 - Non cambiare permessi, environment, regole di protezione o pubblicazione per aggirare una policy GitHub.
 - Il deploy Pages usa l'environment `github-pages`. Se GitHub rifiuta il deploy per le regole di protezione, la correzione va fatta nelle impostazioni dell'environment autorizzando il branch previsto; non rimuovere l'environment dal workflow come workaround.
 - La pubblicazione della VSIX deve avvenire solo secondo gli eventi e le condizioni definiti nel workflow e la versione del pacchetto.
