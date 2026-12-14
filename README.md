@@ -23,8 +23,10 @@
 - **Download manuale VSIX:** [Scarica l'ultima versione](https://github.com/zAiro12/jsonDescriptionManage/releases/latest/download/json-description-manager.vsix)
 - **Codice sorgente:** [GitHub](https://github.com/zAiro12/jsonDescriptionManage)
 
-### Versione 0.2.0
+### Versione 0.3.0
 
+- Caricamento dinamico della versione DAB indicata da `$schema`, con gestione esplicita degli errori.
+- Ricerca dei campi nell'albero e supporto a `data-source.description`.
 - Editor completo della configurazione DAB: runtime, connessione, entità, permessi, proprietà e array.
 - Inserimento manuale e importazione dei campi, conservando i metadati esistenti.
 - Parametri a livello entità nel profilo di compatibilità richiesto.
@@ -41,7 +43,7 @@ Il workflow **Package VS Code Extension** crea il VSIX e pubblica o aggiorna la 
 Prima di un nuovo rilascio, aggiornare la versione con npm e pubblicare il commit:
 
 ```bash
-npm version 0.2.0 --no-git-tag-version --ignore-scripts
+npm version 0.3.0 --no-git-tag-version --ignore-scripts
 npm test
 npm run build:all
 # Creare il commit delle modifiche, quindi:
