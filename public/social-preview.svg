@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="background" x1="25" y1="12" x2="1120" y2="630" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#111827"/>
+      <stop offset="1" stop-color="#1A2940"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="724" y1="159" x2="1087" y2="492" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8FF4E4"/>
+      <stop offset="1" stop-color="#4BC8C0"/>
+    </linearGradient>
+    <linearGradient id="logo" x1="100" y1="89" x2="190" y2="179" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1D2B42"/>
+      <stop offset="1" stop-color="#101827"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" rx="28" fill="url(#background)"/>
+  <circle cx="1105" cy="45" r="250" fill="#4BC8C0" fill-opacity=".06"/>
+  <circle cx="70" cy="610" r="210" fill="#8FF4E4" fill-opacity=".035"/>
+  <rect x="88" y="78" width="104" height="104" rx="26" fill="url(#logo)"/>
+  <rect x="88.75" y="78.75" width="102.5" height="102.5" rx="25.25" stroke="#8FF4E4" stroke-opacity=".3" stroke-width="1.5"/>
+  <path d="M132 104H127C122 104 120 108 120 114V122C120 127 117 129 112 130C117 131 120 133 120 138V146C120 152 122 156 127 156H132M148 104H153C158 104 160 108 160 114V122C160 127 163 129 168 130C163 131 160 133 160 138V146C160 152 158 156 153 156H148" stroke="url(#accent)" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/>
+  <text x="216" y="119" fill="#B7C4D8" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="2.4">JSON DESCRIPTION MANAGER</text>
+  <text x="216" y="150" fill="#74849D" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" letter-spacing="1.8">VISUAL JSON &amp; DAB EDITOR</text>
+
+  <text x="88" y="286" fill="#F5F8FC" font-family="Segoe UI, Arial, sans-serif" font-size="57" font-weight="700" letter-spacing="-1.8">JSON Description</text>
+  <text x="88" y="355" fill="#F5F8FC" font-family="Segoe UI, Arial, sans-serif" font-size="57" font-weight="700" letter-spacing="-1.8">Manager</text>
+  <text x="91" y="410" fill="#C5D0DF" font-family="Segoe UI, Arial, sans-serif" font-size="22">Write better descriptions with Markdown.</text>
+  <text x="91" y="445" fill="#C5D0DF" font-family="Segoe UI, Arial, sans-serif" font-size="22">Edit JSON and DAB configs, right in your browser.</text>
+  <rect x="90" y="490" width="167" height="38" rx="19" fill="#24354B"/>
+  <text x="112" y="515" fill="#9DEBDD" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="1">FILES STAY LOCAL</text>
+  <circle cx="284" cy="509" r="4" fill="#6ED9CF"/>
+  <text x="301" y="515" fill="#AEBBD0" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" letter-spacing="1">PRIVATE BY DESIGN</text>
+
+  <rect x="716" y="103" width="397" height="430" rx="20" fill="#0C1320" fill-opacity=".88" stroke="#34445A"/>
+  <circle cx="747" cy="132" r="5" fill="#E57B7B"/>
+  <circle cx="766" cy="132" r="5" fill="#E6B75E"/>
+  <circle cx="785" cy="132" r="5" fill="#68CBAA"/>
+  <text x="818" y="137" fill="#8695AA" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600">CONFIG.JSON</text>
+  <path d="M738 154H1091" stroke="#26364A"/>
+  <text x="756" y="198" fill="#77879D" font-family="Consolas, monospace" font-size="15">1</text>
+  <text x="787" y="198" fill="#8FF4E4" font-family="Consolas, monospace" font-size="18">{</text>
+  <text x="756" y="235" fill="#77879D" font-family="Consolas, monospace" font-size="15">2</text>
+  <text x="812" y="235" fill="#B8C6D9" font-family="Consolas, monospace" font-size="16">"entities": {</text>
+  <text x="756" y="272" fill="#77879D" font-family="Consolas, monospace" font-size="15">3</text>
+  <text x="837" y="272" fill="#D9B879" font-family="Consolas, monospace" font-size="16">"products": {</text>
+  <rect x="786" y="294" width="298" height="94" rx="10" fill="#1A2738" stroke="#33465C"/>
+  <text x="803" y="320" fill="#7F90A6" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1">DESCRIPTION · MARKDOWN</text>
+  <text x="803" y="350" fill="#E5EDF7" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600"># Products</text>
+  <text x="803" y="372" fill="#AEBBD0" font-family="Segoe UI, Arial, sans-serif" font-size="14">A clear, useful summary.</text>
+  <text x="756" y="428" fill="#77879D" font-family="Consolas, monospace" font-size="15">4</text>
+  <text x="837" y="428" fill="#D9B879" font-family="Consolas, monospace" font-size="16">}</text>
+  <text x="756" y="465" fill="#77879D" font-family="Consolas, monospace" font-size="15">5</text>
+  <text x="812" y="465" fill="#B8C6D9" font-family="Consolas, monospace" font-size="16">}</text>
+  <text x="756" y="502" fill="#77879D" font-family="Consolas, monospace" font-size="15">6</text>
+  <text x="787" y="502" fill="#8FF4E4" font-family="Consolas, monospace" font-size="18">}</text>
+</svg>

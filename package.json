@@ -1,6 +1,6 @@
 {
   "name": "json-description-manager",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "type": "module",
   "scripts": {
     "prestart": "node scripts/generate-schema-validators.mjs --if-missing",
