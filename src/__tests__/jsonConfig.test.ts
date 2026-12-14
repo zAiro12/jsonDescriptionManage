@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { extractFields, mergeEntityFields, parseFieldNames } from '../jsonConfig.ts'
+import type { JsonValue } from '../jsonConfig.ts'
 import {
   createSchemaValue,
   dabEditorSchema,
@@ -41,15 +42,16 @@ test('creates fields from names, keeps key metadata and does not change unrelate
 })
 
 test('imports fields from all supported formats and fills only missing metadata', () => {
-  const incoming = [
+  const incoming: JsonValue[] = [
     { name: 'id', description: 'Imported', 'primary-key': true },
     { name: 'new', description: 'New field' },
   ]
-  for (const source of [
+  const sources: JsonValue[] = [
     incoming,
     { fields: incoming },
     { entities: { Books: { fields: incoming } } },
-  ]) {
+  ]
+  for (const source of sources) {
     const root = {
       entities: { Books: { fields: [{ name: 'id', description: 'Keep', alias: 'identifier' }] } },
     }
