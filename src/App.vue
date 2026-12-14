@@ -440,7 +440,7 @@ async function resetFile() {
       <div>
         <span class="eyebrow">CONTENT WORKSPACE</span>
         <h1>Description Studio</h1>
-        <p>Esplora il JSON, modifica la configurazione DAB e lavora sulle descrizioni in Markdown.</p>
+        <p>Explore the JSON, modify the DAB configuration, and work on the descriptions in Markdown.</p>
       </div>
       <div class="page-actions">
         <div class="file-meta">
