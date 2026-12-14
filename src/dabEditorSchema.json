@@ -16,6 +16,10 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "description": {
+          "type": "string",
+          "description": "Optional description for the data source."
+        },
         "database-type": {
           "description": "Database used in the backend",
           "type": "string",

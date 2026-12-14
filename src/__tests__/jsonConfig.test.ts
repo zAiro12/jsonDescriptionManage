@@ -104,6 +104,9 @@ test('schema profile creates entity parameters as arrays while preserving the or
 test('resolves references, provider choices and database-specific options without fetching remote schemas', () => {
   const root = resolveSchema(dabEditorSchema, {})
   const dataSourceSchema = propertySchema(root, 'data-source')
+  const dataSource = resolveSchema(dataSourceSchema, {})
+  const dataSourceDescription = propertySchema(dataSource, 'description')
+  assert.deepEqual(schemaTypes(dataSourceDescription), ['string'])
   const mssql = resolveSchema(dataSourceSchema, {
     'database-type': 'mssql',
     'connection-string': 'local',

@@ -7,6 +7,11 @@ const originalId =
   'https://github.com/Azure/data-api-builder/releases/download/v2.1.7/dab.draft.schema.json'
 if (schema.$id !== originalId) throw new Error('È richiesto lo schema DAB 2.1.7.')
 
+const dataSource = schema.properties['data-source']
+dataSource.properties = {
+  description: { type: 'string', description: 'Optional description for the data source.' },
+  ...dataSource.properties,
+}
 const entity = schema.properties.entities.patternProperties['^.*$']
 const source = entity.properties.source.oneOf.find((option) => option.type === 'object')
 if (!source?.properties.parameters)

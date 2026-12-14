@@ -3,11 +3,12 @@ export type { JsonPath } from './jsonConfig'
 
 // Description-bearing locations from the DAB v2.1.7 runtime configuration schema:
 // https://github.com/Azure/data-api-builder/releases/download/v2.1.7/dab.draft.schema.json
-// Entity-level parameters are also supported by the editor's compatibility profile.
+// Entity-level parameters and data-source descriptions are editor compatibility additions.
 export function canCreateDabDescription(path: JsonPath, value: unknown): boolean {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false
   if (Object.hasOwn(value, 'description')) return false
 
+  if (path.length === 1 && path[0] === 'data-source') return true
   if (path.length === 2 && path[0] === 'runtime' && path[1] === 'mcp') return true
   if (path[0] !== 'entities' || typeof path[1] !== 'string') return false
   if (path.length === 2) return true

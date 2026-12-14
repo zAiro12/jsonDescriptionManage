@@ -109,8 +109,9 @@ I nomi delle colonne devono essere inseriti o importati: l'app non si collega al
 
 Il comando **Schema DAB 2.1.7** nel pannello di navigazione abilita la creazione dei campi previsti dallo [schema di configurazione DAB 2.1.7](https://github.com/Azure/data-api-builder/releases/download/v2.1.7/dab.draft.schema.json). Si attiva automaticamente se il documento contiene un `$schema` riconoscibile di Data API builder; per configurazioni senza riferimento allo schema, attivalo manualmente.
 
-La gerarchia mostra **Aggiungi description** solo negli oggetti già presenti che consentono quel campo:
+La gerarchia mostra **Aggiungi description** solo negli oggetti già presenti supportati dal profilo dell'editor:
 
+- Sorgente dati: `data-source` (estensione di compatibilità dell'editor, non prevista dallo schema DAB ufficiale).
 - Configurazione MCP globale: `runtime.mcp`.
 - Singole entità: `entities.<nome>`.
 - Campi delle entità: `entities.<nome>.fields[]`.
@@ -119,7 +120,7 @@ La gerarchia mostra **Aggiungi description** solo negli oggetti già presenti ch
 
 Premendo **Aggiungi description** viene inserita una stringa vuota e si apre l'editor Markdown per scriverla. Le voci da aggiungere non contano come descrizioni esistenti e non modificano il JSON finché non vengono attivate. Non vengono creati contenitori mancanti né sostituite proprietà `description` già presenti, nemmeno se non testuali.
 
-Il riferimento è fisso alla versione 2.1.7, con l'eccezione dei parametri a livello entità descritta sopra. Non vengono scaricati schemi né validata l'intera configurazione DAB. La funzione è disponibile anche nell'estensione VS Code; nella Web app la scelta e i campi creati vengono salvati nel workspace locale.
+Il riferimento è fisso alla versione 2.1.7, con le eccezioni per i parametri a livello entità e `data-source.description` descritte sopra. Non vengono scaricati schemi né validata l'intera configurazione DAB. La funzione è disponibile anche nell'estensione VS Code; nella Web app la scelta e i campi creati vengono salvati nel workspace locale.
 
 ### Editor Markdown
 

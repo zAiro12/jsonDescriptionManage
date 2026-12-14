@@ -62,7 +62,7 @@ Usare le versioni e i vincoli effettivi presenti in `package.json` e `package-lo
 - `src/JsonConfigNode.vue`: editor ricorsivo tipizzato per proprietà, valori e array.
 - `src/jsonConfig.ts`: modello JSON condiviso e funzioni di importazione/unione dei campi.
 - `src/configSchema.ts`: risoluzione locale di riferimenti, alternative, condizioni e valori iniziali del profilo schema.
-- `src/dabEditorSchema.json`: profilo DAB 2.1.7 con parametri a livello entità; generato da `scripts/generate-dab-editor-schema.mjs` a partire dallo schema originale, senza configurazioni utente.
+- `src/dabEditorSchema.json`: profilo DAB 2.1.7 con parametri a livello entità e `data-source.description`; generato da `scripts/generate-dab-editor-schema.mjs` a partire dallo schema originale, senza configurazioni utente.
 - `src/main.ts`: bootstrap dell'app Vue.
 - `src/style.css`: stili globali e temi.
 - `index.html`: documento HTML di ingresso.
@@ -105,7 +105,7 @@ Non introdurre conversioni automatiche di valori non stringa in stringhe. I camb
 ### Creazione guidata DAB
 
 - Il comando **Schema DAB 2.1.7** abilita le voci **Aggiungi description**. Si attiva automaticamente per riferimenti `$schema` DAB riconosciuti e può essere attivato manualmente per configurazioni prive del riferimento.
-- Integrare le posizioni del profilo fisso 2.1.7: `runtime.mcp`, `entities.<nome>`, `entities.<nome>.fields[]`, `entities.<nome>.parameters[]` e i parametri preesistenti in `entities.<nome>.source.parameters[]`.
+- Integrare le posizioni del profilo fisso 2.1.7: `data-source`, `runtime.mcp`, `entities.<nome>`, `entities.<nome>.fields[]`, `entities.<nome>.parameters[]` e i parametri preesistenti in `entities.<nome>.source.parameters[]`. `data-source.description` è un'estensione del profilo locale, non dello schema ufficiale.
 - Mostrare le voci anche nei rami senza descrizioni esistenti, ma non contarle tra le descrizioni già create.
 - Creare una stringa vuota e selezionarla nell'editor solo dopo l'azione esplicita dell'utente. Non creare contenitori mancanti e non sovrascrivere proprietà già presenti, anche se non testuali.
 - Mantenere gli identificatori di selezione e di espansione compatibili con i workspace esistenti; distinguere indici degli array e chiavi degli oggetti durante il controllo delle posizioni consentite.

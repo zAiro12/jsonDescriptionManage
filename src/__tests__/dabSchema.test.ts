@@ -3,8 +3,9 @@ import { test } from 'node:test'
 import { canCreateDabDescription, isDabSchemaUri } from '../dabSchema.ts'
 import type { JsonPath } from '../dabSchema.ts'
 
-test('allows missing descriptions only at DAB runtime configuration locations', () => {
+test('allows missing descriptions only at supported editor profile locations', () => {
   const allowed: JsonPath[] = [
+    ['data-source'],
     ['runtime', 'mcp'],
     ['entities', 'Books'],
     ['entities', '0'],
@@ -17,7 +18,7 @@ test('allows missing descriptions only at DAB runtime configuration locations', 
   const forbidden: JsonPath[] = [
     [],
     ['runtime'],
-    ['data-source'],
+    ['data-source', 'options'],
     ['runtime', 'rest'],
     ['entities'],
     ['entities', 0],
