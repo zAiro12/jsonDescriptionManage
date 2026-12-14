@@ -19,8 +19,8 @@
 ## Versione online e download dell'estensione
 
 - **Web App:** [Apri JSON Description Manager](https://zairo12.github.io/jsonDescriptionManage/)
-- **Estensione VS Code nel Marketplace:** [JSON Description Manager](https://marketplace.visualstudio.com/items?itemName=zairo12.json-description-manager) (disponibile dopo la prima pubblicazione)
-- **Estensione VS Code:** [Scarica l'ultima versione (.vsix)](https://github.com/zAiro12/jsonDescriptionManage/releases/latest/download/json-description-manager.vsix)
+- **Installa l'estensione VS Code:** [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=zairo12.json-description-manager)
+- **Download manuale VSIX:** [Scarica l'ultima versione](https://github.com/zAiro12/jsonDescriptionManage/releases/latest/download/json-description-manager.vsix)
 - **Codice sorgente:** [GitHub](https://github.com/zAiro12/jsonDescriptionManage)
 
 ### Versione 0.2.0

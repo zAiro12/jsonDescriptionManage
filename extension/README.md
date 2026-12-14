@@ -4,7 +4,7 @@ L'estensione apre i file `.json` con un editor visuale dedicato, basato sull'int
 
 ## Installazione e aggiornamenti
 
-Dopo la prima pubblicazione, l'estensione sarà disponibile nel [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=zairo12.json-description-manager). Installandola dal Marketplace, VS Code riceve automaticamente gli aggiornamenti quando sono disponibili, se gli aggiornamenti automatici sono attivi. Chi usa il pacchetto `.vsix` può continuare ad aggiornarlo manualmente oppure passare una sola volta all'installazione dal Marketplace.
+L'estensione è disponibile nel [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=zairo12.json-description-manager). Installandola dal Marketplace, VS Code riceve automaticamente gli aggiornamenti quando sono disponibili, se gli aggiornamenti automatici sono attivi. Chi usa il pacchetto `.vsix` può continuare ad aggiornarlo manualmente oppure passare una sola volta all'installazione dal Marketplace.
 
 Il pacchetto `.vsix` resta disponibile nelle [release GitHub](https://github.com/zAiro12/jsonDescriptionManage/releases).
 

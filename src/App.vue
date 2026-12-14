@@ -425,8 +425,8 @@ async function resetFile() {
         </div>
       </div>
       <div class="topbar-meta">
-        <a v-if="!isVsCode" class="extension-download" href="https://github.com/zAiro12/jsonDescriptionManage/releases/latest/download/json-description-manager.vsix" title="Download the Visual Studio Code extension">
-          <span aria-hidden="true">↓</span> VS Code Extension
+        <a v-if="!isVsCode" class="extension-download" href="https://marketplace.visualstudio.com/items?itemName=zairo12.json-description-manager" title="Install the Visual Studio Code extension" target="_blank" rel="noopener noreferrer">
+          <span aria-hidden="true">↓</span> Install VS Code Extension
         </a>
         <span v-if="!isVsCode" class="storage-status" :class="{ 'storage-error': localSaveStatus === 'error' }">
           <span class="storage-dot"></span>
