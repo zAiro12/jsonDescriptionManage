@@ -444,7 +444,7 @@ async function resetFile() {
       </div>
       <div class="page-actions">
         <div class="file-meta">
-          <span class="file-meta-label">FILE ATTIVO</span>
+          <span class="file-meta-label">ACTIVE FILE</span>
           <strong :title="fileName">{{ fileName }}</strong>
         </div>
         <label v-if="!isVsCode" class="button button-secondary">
